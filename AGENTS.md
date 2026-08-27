@@ -2,12 +2,14 @@
 
 Standalone reusable React 19 waveform package plus a Vite 8 Signal Workbench playground. Pure frontend, no backend, credentials, telemetry, or remote audio. Package manager: **pnpm**; runtime: **Node.js/browser**.
 
+`.scratch/` is local operator storage. It is gitignored. Public clones do not include it. Keep PRD, issues, plans, and evidence on disk. Do not track them.
+
 ## Source of truth
 
-- Product and behavior: `.scratch/waveform-component/PRD.md`.
-- Work frontier: `.scratch/waveform-component/issues/` in dependency order.
-- Architecture evidence: `docs/research/2026-07-16-waveform-component-foundations.md` and `docs/architecture.md`.
-- Durable execution record: `.scratch/planning/2026-07-16-waveform-component/`.
+- Product and behavior: `.scratch/waveform-component/PRD.md` when present locally.
+- Work frontier: `.scratch/waveform-component/issues/` in dependency order when present locally.
+- Public architecture: `docs/architecture.md`. Provenance: `docs/research/2026-07-16-waveform-component-foundations.md`.
+- Durable execution record: `.scratch/planning/` when present locally.
 
 ## Boundaries
 

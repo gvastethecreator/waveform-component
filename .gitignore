@@ -14,10 +14,9 @@ logs/*
 .env*
 .local/
 
-# Local research inputs and rendered evidence are intentionally not source.
-.scratch/references/
-.scratch/evidence/
-.scratch/design/**/*.png
+# Local operator storage. Keep on disk. Do not track.
+.scratch/
+
 fixtures/external-consumer/pnpm-lock.yaml
 fixtures/external-consumer/node_modules/
 fixtures/external-consumer/waveform-component.tgz
