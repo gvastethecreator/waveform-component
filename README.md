@@ -1,6 +1,38 @@
-# waveform-component
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/activity.svg?title=Waveform+Component&subtitle=Headless+audio+frames%2C+four+renderers%2C+one+Signal+Workbench&logo=react&theme=cyan&align=center&mode=dark" />
+    <img alt="Waveform Component" src="https://shieldcn.dev/header/activity.svg?title=Waveform+Component&subtitle=Headless+audio+frames%2C+four+renderers%2C+one+Signal+Workbench&logo=react&theme=cyan&align=center&mode=light" />
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/gvastethecreator/waveform-component/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/waveform-component.svg?workflow=CI&branch=main&variant=secondary&size=xs" /></a>
+  <a href="https://github.com/gvastethecreator/waveform-component/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/gvastethecreator/waveform-component.svg?variant=secondary&size=xs" /></a>
+  <a href="https://github.com/gvastethecreator/waveform-component/commits/main"><img alt="Last commit" src="https://shieldcn.dev/github/last-commit/gvastethecreator/waveform-component.svg?variant=secondary&size=xs" /></a>
+  <a href="https://gvastethecreator.github.io/waveform-component/"><img alt="Live Signal Workbench" src="https://shieldcn.dev/badge/demo-live-22c55e.svg?logo=githubpages&variant=branded&size=xs" /></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/waveform-component.svg?variant=secondary&size=xs" /></a>
+</p>
 
 A headless-first audio visualization package with a React convenience layer and an artifact-dominant Signal Workbench. Canonical waveform, envelope, spectrum, meter, and band-energy frames feed bounded Canvas 2D, SVG, DOM/CSS, and WebGL2 surfaces without coupling source ownership to rendering.
+
+[Open Signal Workbench](https://gvastethecreator.github.io/waveform-component/)
+
+## Product tour
+
+| Waveform workbench                                                                                                                    | Radial spectrum                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/assets/screenshots/waveform-workbench.png" alt="Signal Workbench showing a deterministic waveform and its controls" /> | <img src="docs/assets/screenshots/radial-spectrum.png" alt="Signal Workbench showing a radial spectrum visualization" /> |
+| **WebGL2 VFX**                                                                                                                        | **Mobile controls**                                                                                                      |
+| <img src="docs/assets/screenshots/webgl2-vfx.png" alt="Signal Workbench showing an audio-reactive WebGL2 effect" />                   | <img src="docs/assets/screenshots/mobile-controls.png" alt="Signal Workbench controls on a narrow mobile viewport" />    |
+
+## Features
+
+- Drive waveform, envelope, spectrum, meter, and band-energy views from canonical immutable frames.
+- Use Canvas 2D, SVG, DOM/CSS, or bounded WebGL2 rendering with explicit capability records.
+- Attach deterministic demos, local recordings, microphones, or host-owned media streams through one session contract.
+- Compare renderer output and tune complete visualization controls in Signal Workbench.
+- Build radial spectra, stereo layouts, meter history, controlled overlays, and eleven clean-room WebGL2 VFX families.
+- Keep permission, media ownership, server rendering, reduced motion, forced colors, and failure states visible.
 
 ## Quick start
 
@@ -387,7 +419,7 @@ The React surfaces expose `data-webgl-state`, effect, generation, resource count
 
 ## Development
 
-Requires Node.js 22 and pnpm 11.20.0.
+Requires Node.js 24.15.0 and pnpm 11.21.0.
 
 ```bash
 pnpm install
@@ -403,17 +435,22 @@ Dependency freshness and security checks are available through `pnpm run deps:ch
 ## Project records
 
 - Architecture: [`docs/architecture.md`](docs/architecture.md)
-- Research/provenance: [`docs/research/2026-07-16-waveform-component-foundations.md`](docs/research/2026-07-16-waveform-component-foundations.md)
+- Research and clean-room provenance: [`docs/research/2026-07-16-waveform-component-foundations.md`](docs/research/2026-07-16-waveform-component-foundations.md)
 - WebGL2 lifecycle research: [`docs/research/2026-07-16-webgl2-pulse-ring-lifecycle.md`](docs/research/2026-07-16-webgl2-pulse-ring-lifecycle.md)
 - Neon/Grid clean-room research: [`docs/research/2026-07-16-neon-grid-vfx.md`](docs/research/2026-07-16-neon-grid-vfx.md)
 - Ribbon/Bar clean-room research: [`docs/research/2026-07-16-ribbon-bars-vfx.md`](docs/research/2026-07-16-ribbon-bars-vfx.md)
 - Radial spatial clean-room research: [`docs/research/2026-07-16-radial-spatial-vfx.md`](docs/research/2026-07-16-radial-spatial-vfx.md)
 - Organic/particle clean-room research: [`docs/research/2026-07-16-organic-particle-vfx.md`](docs/research/2026-07-16-organic-particle-vfx.md)
-- Product requirements: [`.scratch/waveform-component/PRD.md`](.scratch/waveform-component/PRD.md)
-- Execution frontier: [`.scratch/waveform-component/issues/`](.scratch/waveform-component/issues/)
-- Dependency updates and changelog review: [`docs/DEPENDENCY_UPDATES.md`](docs/DEPENDENCY_UPDATES.md)
-- Quality evidence and residual gates: [`docs/QUALITY_AUDIT.md`](docs/QUALITY_AUDIT.md)
-- Maintenance history: [`docs/CHANGELOG_MAINTENANCE.md`](docs/CHANGELOG_MAINTENANCE.md)
+- Code map: [`docs/codemap/codemap.html`](docs/codemap/codemap.html)
+- Deployment: [`docs/deployment.md`](docs/deployment.md)
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Security policy: [`SECURITY.md`](SECURITY.md)
+
+## Support
+
+- Report bugs and request features through [GitHub Issues](https://github.com/gvastethecreator/waveform-component/issues).
+- Report vulnerabilities through GitHub's private vulnerability reporting flow. See the [security policy](SECURITY.md).
+- Support continued development through [GitHub Sponsors](https://github.com/sponsors/gvastethecreator) or [Ko-fi](https://ko-fi.com/gvaste).
 
 ## License and clean-room boundary
 
