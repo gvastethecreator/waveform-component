@@ -164,6 +164,13 @@ class DefaultRecordedAudioSource implements RecordedAudioSource {
       this.#sourceContext?.fail(error);
       return;
     }
+    if (
+      this.#snapshot.duration > 0 &&
+      (this.#snapshot.state === "ended" || audio.currentTime >= this.#snapshot.duration)
+    ) {
+      audio.currentTime = 0;
+      this.#commit({ currentTime: 0, state: "paused" });
+    }
     try {
       await audio.play();
       this.#commit({ state: "playing" });

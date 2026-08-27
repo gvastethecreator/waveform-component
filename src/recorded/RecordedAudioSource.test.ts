@@ -81,6 +81,12 @@ describe("RecordedAudioSource", () => {
     source.pause();
     expect(source.getTransportSnapshot().state).toBe("paused");
 
+    source.seek(12);
+    expect(source.getTransportSnapshot().state).toBe("ended");
+    await source.play();
+    expect(fixture.audio.currentTime).toBe(0);
+    expect(source.getTransportSnapshot()).toMatchObject({ currentTime: 0, state: "playing" });
+
     await session.detach();
     expect(fixture.revokeObjectURL).toHaveBeenCalledWith("blob:local-audio");
     expect(fixture.close).toHaveBeenCalledTimes(1);

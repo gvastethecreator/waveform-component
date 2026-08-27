@@ -69,7 +69,9 @@ export function RecordedWaveformPlayer({
         >
           {playing ? "Pause" : "Play"}
         </button>
-        <strong style={NAME_STYLE}>{transport.name}</strong>
+        <strong style={NAME_STYLE}>
+          {transport.state === "loading" ? `Decoding ${transport.name}…` : transport.name}
+        </strong>
         <output aria-live="off" style={TIME_STYLE}>
           {formatAudioTime(transport.currentTime)} / {formatAudioTime(transport.duration)}
         </output>
