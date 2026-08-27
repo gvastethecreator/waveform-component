@@ -6,8 +6,10 @@ import {
   IconLayoutGrid,
   IconRefresh,
 } from "@tabler/icons-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { memo, useEffect, useId, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { MicrophoneControl, RecordedSourceStatus } from "./sourceStatus";
+import { serializeVfxSnippet } from "./workbenchSnippet";
 import {
   DEFAULT_SPECTRUM_ANALYSIS_CONFIG,
   DEFAULT_SPECTRUM_CONFIG,
@@ -75,6 +77,9 @@ import {
   createWaveformSession,
   getSpectrumControlAvailability,
   getRendererSupport,
+  getVfxControlAvailability,
+  isVfxEffectId,
+  VFX_EFFECT_IDS,
   normalizedToValue,
   resolveSpectrumAnalysisConfig,
   resolveMeterConfig,
@@ -94,7 +99,6 @@ import {
   resolveVortexRingsConfig,
   resolveWaveformRibbonConfig,
   useWaveformSession,
-  useMicrophoneSource,
   type SpectrumConfigInput,
   type MeterConfigInput,
   type WaveformConfigInput,
@@ -163,6 +167,26 @@ const PRESETS = [
   { id: "nocturne", label: "Nocturne", phase: 0.37, color: "#a7f59c" },
   { id: "signal", label: "Signal red", phase: 0.64, color: "#ff7892" },
 ] as const;
+
+const VFX_MODE_BUTTONS = [
+  { id: "pulse-ring", label: "Pulse Ring" },
+  { id: "neon-lines", label: "Neon Lines" },
+  { id: "equalizer-grid", label: "Equalizer Grid" },
+  { id: "waveform-ribbon", label: "Waveform Ribbon" },
+  { id: "rounded-wobble-bars", label: "Wobble Bars" },
+  { id: "spectrum-bars", label: "Spectrum Bars VFX" },
+  { id: "radial-spikes", label: "Radial Spikes" },
+  { id: "tunnel-waves", label: "Tunnel Waves" },
+  { id: "vortex-rings", label: "Vortex Rings" },
+  { id: "liquid-blobs", label: "Liquid Blobs" },
+  { id: "starfield-burst", label: "Starfield Burst" },
+] as const satisfies ReadonlyArray<{ id: (typeof VFX_EFFECT_IDS)[number]; label: string }>;
+
+for (const id of VFX_EFFECT_IDS) {
+  if (!VFX_MODE_BUTTONS.some((button) => button.id === id)) {
+    throw new Error(`No visual-mode button is registered for ${id}.`);
+  }
+}
 
 type Preset = (typeof PRESETS)[number];
 type VisualMode =
@@ -282,6 +306,13 @@ export default function App() {
   const [timeDomainSizing, setTimeDomainSizing] = useState<"fixed" | "responsive">("responsive");
   const [fixedTimeDomainWidth, setFixedTimeDomainWidth] = useState(640);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [copySnippet, setCopySnippet] = useState("");
+  const [undoReset, setUndoReset] = useState<(() => void) | null>(null);
+  const [webglStatus, setWebglStatus] = useState<{
+    readonly code?: string;
+    readonly message: string;
+    readonly state: string;
+  } | null>(null);
   const [recordedSource, setRecordedSource] = useState<RecordedAudioSource | null>(null);
   const [microphoneSource, setMicrophoneSource] = useState<MicrophoneSource | null>(null);
   const [allowLargeFft, setAllowLargeFft] = useState(false);
@@ -390,18 +421,7 @@ export default function App() {
   const isVortexRingsMode = visualMode === "vortex-rings";
   const isLiquidBlobsMode = visualMode === "liquid-blobs";
   const isStarfieldBurstMode = visualMode === "starfield-burst";
-  const isVfxMode =
-    isPulseRingMode ||
-    isNeonLinesMode ||
-    isEqualizerGridMode ||
-    isWaveformRibbonMode ||
-    isRoundedWobbleBarsMode ||
-    isSpectrumBarsVfxMode ||
-    isRadialSpikesMode ||
-    isTunnelWavesMode ||
-    isVortexRingsMode ||
-    isLiquidBlobsMode ||
-    isStarfieldBurstMode;
+  const isVfxMode = isVfxEffectId(visualMode);
   const coreRenderer = renderer === "webgl2" ? "canvas2d" : renderer;
   const sessionSnapshot = useWaveformSession(session);
   const demoSource = useMemo(
@@ -447,18 +467,16 @@ export default function App() {
       waveformPlacement,
     ],
   );
-  const envelopeFrame = useMemo<EnvelopeFrame>(
-    () =>
-      sessionSnapshot.frame
-        ? createEnvelopeFrameFromWaveform(sessionSnapshot.frame)
-        : ({
-            channels: Object.freeze([new Float32Array()]),
-            kind: "envelope",
-            sampleCount: 0,
-            state: "empty",
-          } as const),
-    [sessionSnapshot.frame],
-  );
+  const envelopeFrame = useMemo<EnvelopeFrame>(() => {
+    if (visualMode !== "envelope" || !sessionSnapshot.frame)
+      return {
+        channels: Object.freeze([new Float32Array()]),
+        kind: "envelope",
+        sampleCount: 0,
+        state: "empty",
+      } as const;
+    return createEnvelopeFrameFromWaveform(sessionSnapshot.frame);
+  }, [sessionSnapshot.frame, visualMode]);
   const sourceChannelCount = sessionSnapshot.frame?.channels.length ?? 2;
   const selectedChannelCount =
     channelMode === "mono" || channelMode === "single"
@@ -708,6 +726,11 @@ export default function App() {
   );
   const meterPresentation = useMemo<MeterDynamicsResult>(() => {
     const processor = createMeterDynamicsProcessor();
+    const idle = processor.process(meterFrame, resolvedMeterDynamics, {
+      sourceEpoch: sessionSnapshot.epoch,
+      timestampMs: 0,
+    });
+    if (!isMeterMode) return idle;
     const frames = analyzeMeterWindows(sessionSnapshot.frame ?? new Float32Array(), {
       ...(channelMode === "single" ? { channelIndex } : {}),
       channelMode,
@@ -715,11 +738,7 @@ export default function App() {
       sampleRate,
       windowSize: 256,
     });
-    if (frames.length === 0)
-      return processor.process(meterFrame, resolvedMeterDynamics, {
-        sourceEpoch: sessionSnapshot.epoch,
-        timestampMs: 0,
-      });
+    if (frames.length === 0) return idle;
     let result = processor.process(frames[0], resolvedMeterDynamics, {
       sourceEpoch: sessionSnapshot.epoch,
       timestampMs: 0,
@@ -733,6 +752,7 @@ export default function App() {
   }, [
     channelIndex,
     channelMode,
+    isMeterMode,
     meterFrame,
     meterMinimumDecibels,
     resolvedMeterDynamics,
@@ -1128,6 +1148,26 @@ export default function App() {
   }, [activeSource, session]);
 
   const reset = () => {
+    const restoreMode = visualMode;
+    const restoreRenderer = renderer;
+    const restorePreset = presetId;
+    const restoreColor = signalColor;
+    const restoreRecorded = recordedSource;
+    const restoreMicrophone = microphoneSource;
+    const restoreAmplitude = amplitude;
+    const restoreView = view;
+    setUndoReset(() => () => {
+      setVisualMode(restoreMode);
+      setRenderer(restoreRenderer);
+      setPresetId(restorePreset);
+      setSignalColor(restoreColor);
+      setRecordedSource(restoreRecorded);
+      setMicrophoneSource(restoreMicrophone);
+      setAmplitude(restoreAmplitude);
+      setView(restoreView);
+      setUndoReset(null);
+    });
+    window.setTimeout(() => setUndoReset(null), 8000);
     setVisualMode("waveform");
     setRenderer("canvas2d");
     setPresetId("broadcast");
@@ -1382,251 +1422,37 @@ export default function App() {
   };
 
   const copyCode = async () => {
-    const code = isPulseRingMode
-      ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<PulseRing
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "pulse-ring",
-    backgroundColor: "${pulseRingBackground}",
-    thickness: ${pulseRingThickness.toFixed(3)},
-    glowStrength: ${pulseRingGlow.toFixed(2)},
-    rotationSpeed: ${pulseRingRotation.toFixed(2)},
-    bandReactivity: ${pulseRingReactivity.toFixed(2)},
-    motion: "${pulseRingMotion}",
-    quality: "${pulseRingQuality}",
-    primaryColor: "${pulseRingPrimary}",
-    secondaryColor: "${pulseRingSecondary}",
-    tertiaryColor: "${pulseRingTertiary}",
-    sweepColor: "${pulseRingSweep}"
-  }}
-/>`
-      : isNeonLinesMode
-        ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<NeonLines
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "neon-lines",
-    backgroundColor: "${neonLinesConfig.backgroundColor}",
-    lineCount: ${neonLinesConfig.lineCount},
-    waveHeight: ${neonLinesConfig.waveHeight.toFixed(2)},
-    flowSpeed: ${neonLinesConfig.flowSpeed.toFixed(2)},
-    lineThickness: ${neonLinesConfig.lineThickness.toFixed(3)},
-    glowSize: ${neonLinesConfig.glowSize.toFixed(2)},
-    energyReactivity: ${neonLinesConfig.energyReactivity.toFixed(2)},
-    motion: "${neonLinesConfig.motion}",
-    quality: "${neonLinesConfig.quality}",
-    leftColor: "${neonLinesConfig.leftColor}",
-    rightColor: "${neonLinesConfig.rightColor}",
-    burstColor: "${neonLinesConfig.burstColor}"
-  }}
-/>`
-        : isEqualizerGridMode
-          ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<EqualizerGrid
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "equalizer-grid",
-    backgroundColor: "${equalizerGridConfig.backgroundColor}",
-    gridColumns: ${equalizerGridConfig.gridColumns},
-    gridRows: ${equalizerGridConfig.gridRows},
-    cellGap: ${equalizerGridConfig.cellGap.toFixed(2)},
-    cellReactivity: ${equalizerGridConfig.cellReactivity.toFixed(2)},
-    randomSpeed: ${equalizerGridConfig.randomSpeed.toFixed(2)},
-    motion: "${equalizerGridConfig.motion}",
-    quality: "${equalizerGridConfig.quality}",
-    gradientColor1: "${equalizerGridConfig.gradientColor1}",
-    gradientColor2: "${equalizerGridConfig.gradientColor2}",
-    gradientColor3: "${equalizerGridConfig.gradientColor3}",
-    gradientColor4: "${equalizerGridConfig.gradientColor4}"
-  }}
-/>`
-          : isWaveformRibbonMode
-            ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<WaveformRibbon
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "waveform-ribbon",
-    backgroundColor: "${waveformRibbonConfig.backgroundColor}",
-    waveHeight: ${waveformRibbonConfig.waveHeight.toFixed(2)},
-    flowSpeed: ${waveformRibbonConfig.flowSpeed.toFixed(2)},
-    ribbonThickness: ${waveformRibbonConfig.ribbonThickness.toFixed(3)},
-    glowStrength: ${waveformRibbonConfig.glowStrength.toFixed(2)},
-    reflectionStrength: ${waveformRibbonConfig.reflectionStrength.toFixed(2)},
-    energyReactivity: ${waveformRibbonConfig.energyReactivity.toFixed(2)},
-    motion: "${waveformRibbonConfig.motion}",
-    quality: "${waveformRibbonConfig.quality}",
-    leftColor: "${waveformRibbonConfig.leftColor}",
-    rightColor: "${waveformRibbonConfig.rightColor}",
-    peakFlashColor: "${waveformRibbonConfig.peakFlashColor}"
-  }}
-/>`
-            : isRoundedWobbleBarsMode
-              ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<RoundedWobbleBars
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "rounded-wobble-bars",
-    backgroundColor: "${roundedWobbleBarsConfig.backgroundColor}",
-    barCount: ${roundedWobbleBarsConfig.barCount},
-    wobbleIntensity: ${roundedWobbleBarsConfig.wobbleIntensity.toFixed(2)},
-    mirrorVertically: ${roundedWobbleBarsConfig.mirrorVertically},
-    barGap: ${roundedWobbleBarsConfig.barGap.toFixed(2)},
-    glowIntensity: ${roundedWobbleBarsConfig.glowIntensity.toFixed(2)},
-    energyReactivity: ${roundedWobbleBarsConfig.energyReactivity.toFixed(2)},
-    motion: "${roundedWobbleBarsConfig.motion}",
-    quality: "${roundedWobbleBarsConfig.quality}",
-    leftColor: "${roundedWobbleBarsConfig.leftColor}",
-    rightColor: "${roundedWobbleBarsConfig.rightColor}",
-    burstFlashColor: "${roundedWobbleBarsConfig.burstFlashColor}"
-  }}
-/>`
-              : isSpectrumBarsVfxMode
-                ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<SpectrumBars
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "spectrum-bars",
-    backgroundColor: "${spectrumBarsVfxConfig.backgroundColor}",
-    barCount: ${spectrumBarsVfxConfig.barCount},
-    heightReactivity: ${spectrumBarsVfxConfig.heightReactivity.toFixed(2)},
-    gapSize: ${spectrumBarsVfxConfig.gapSize.toFixed(2)},
-    verticalPosition: ${spectrumBarsVfxConfig.verticalPosition.toFixed(2)},
-    randomSpeed: ${spectrumBarsVfxConfig.randomSpeed.toFixed(2)},
-    glowStrength: ${spectrumBarsVfxConfig.glowStrength.toFixed(2)},
-    motion: "${spectrumBarsVfxConfig.motion}",
-    quality: "${spectrumBarsVfxConfig.quality}",
-    gradientColor1: "${spectrumBarsVfxConfig.gradientColor1}",
-    gradientColor2: "${spectrumBarsVfxConfig.gradientColor2}",
-    gradientColor3: "${spectrumBarsVfxConfig.gradientColor3}",
-    gradientColor4: "${spectrumBarsVfxConfig.gradientColor4}"
-  }}
-/>`
-                : isRadialSpikesMode
-                  ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<RadialSpikes
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "radial-spikes",
-    backgroundColor: "${radialSpikesConfig.backgroundColor}",
-    spikeCount: ${radialSpikesConfig.spikeCount},
-    baseRadius: ${radialSpikesConfig.baseRadius.toFixed(2)},
-    spikeHeight: ${radialSpikesConfig.spikeHeight.toFixed(2)},
-    spikeWidth: ${radialSpikesConfig.spikeWidth.toFixed(2)},
-    arcDegrees: ${radialSpikesConfig.arcDegrees},
-    rotationDegrees: ${radialSpikesConfig.rotationDegrees},
-    energyReactivity: ${radialSpikesConfig.energyReactivity.toFixed(2)},
-    glowStrength: ${radialSpikesConfig.glowStrength.toFixed(2)},
-    motion: "${radialSpikesConfig.motion}",
-    quality: "${radialSpikesConfig.quality}",
-    baseColor: "${radialSpikesConfig.baseColor}",
-    tipColor: "${radialSpikesConfig.tipColor}"
-  }}
-/>`
-                  : isTunnelWavesMode
-                    ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<TunnelWaves
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "tunnel-waves",
-    backgroundColor: "${tunnelWavesConfig.backgroundColor}",
-    ringDensity: ${tunnelWavesConfig.ringDensity},
-    tunnelSpeed: ${tunnelWavesConfig.tunnelSpeed.toFixed(2)},
-    tunnelDepth: ${tunnelWavesConfig.tunnelDepth.toFixed(2)},
-    energyReactivity: ${tunnelWavesConfig.energyReactivity.toFixed(2)},
-    glowStrength: ${tunnelWavesConfig.glowStrength.toFixed(2)},
-    motion: "${tunnelWavesConfig.motion}",
-    quality: "${tunnelWavesConfig.quality}",
-    centerColor: "${tunnelWavesConfig.centerColor}",
-    midColor: "${tunnelWavesConfig.midColor}",
-    outerColor: "${tunnelWavesConfig.outerColor}"
-  }}
-/>`
-                    : isVortexRingsMode
-                      ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<VortexRings
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "vortex-rings",
-    backgroundColor: "${vortexRingsConfig.backgroundColor}",
-    twistAmount: ${vortexRingsConfig.twistAmount.toFixed(2)},
-    spinSpeed: ${vortexRingsConfig.spinSpeed.toFixed(2)},
-    ringDensity: ${vortexRingsConfig.ringDensity},
-    vortexRadius: ${vortexRingsConfig.vortexRadius.toFixed(2)},
-    energyReactivity: ${vortexRingsConfig.energyReactivity.toFixed(2)},
-    glowStrength: ${vortexRingsConfig.glowStrength.toFixed(2)},
-    motion: "${vortexRingsConfig.motion}",
-    quality: "${vortexRingsConfig.quality}",
-    primaryColor: "${vortexRingsConfig.primaryColor}",
-    secondaryColor: "${vortexRingsConfig.secondaryColor}",
-    accentColor: "${vortexRingsConfig.accentColor}"
-  }}
-/>`
-                      : isLiquidBlobsMode
-                        ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<LiquidBlobs
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "liquid-blobs",
-    backgroundColor: "${liquidBlobsConfig.backgroundColor}",
-    blobCount: ${liquidBlobsConfig.blobCount},
-    blobSize: ${liquidBlobsConfig.blobSize.toFixed(2)},
-    driftSpeed: ${liquidBlobsConfig.driftSpeed.toFixed(2)},
-    glowStrength: ${liquidBlobsConfig.glowStrength.toFixed(2)},
-    threshold: ${liquidBlobsConfig.threshold.toFixed(2)},
-    lowFrequencyReactivity: ${liquidBlobsConfig.lowFrequencyReactivity.toFixed(2)},
-    seed: ${liquidBlobsConfig.seed},
-    motion: "${liquidBlobsConfig.motion}",
-    quality: "${liquidBlobsConfig.quality}",
-    baseColor: "${liquidBlobsConfig.baseColor}",
-    blobColor: "${liquidBlobsConfig.blobColor}",
-    peakFlashColor: "${liquidBlobsConfig.peakFlashColor}"
-  }}
-/>`
-                        : isStarfieldBurstMode
-                          ? `const bands = createBandEnergyFrameFromSpectrum(spectrum, { bandCount: 8, frequencyScale: "${vfxBandScale}" });
-
-<StarfieldBurst
-  data={bands}
-  config={{
-    renderer: "webgl2",
-    mode: "starfield-burst",
-    backgroundColor: "${starfieldBurstConfig.backgroundColor}",
-    starCount: ${starfieldBurstConfig.starCount},
-    burstSpeed: ${starfieldBurstConfig.burstSpeed.toFixed(2)},
-    starSize: ${starfieldBurstConfig.starSize.toFixed(2)},
-    trailLength: ${starfieldBurstConfig.trailLength.toFixed(2)},
-    transientReactivity: ${starfieldBurstConfig.transientReactivity.toFixed(2)},
-    seed: ${starfieldBurstConfig.seed},
-    motion: "${starfieldBurstConfig.motion}",
-    quality: "${starfieldBurstConfig.quality}",
-    coreColor: "${starfieldBurstConfig.coreColor}",
-    edgeColor: "${starfieldBurstConfig.edgeColor}",
-    trebleFlashColor: "${starfieldBurstConfig.trebleFlashColor}"
-  }}
-/>`
-                          : isMeterMode
-                            ? `const meter = createMeterDynamicsProcessor();
+    const code = isVfxEffectId(visualMode)
+      ? serializeVfxSnippet(visualMode, {
+          bandScale: vfxBandScale,
+          configs: {
+            "equalizer-grid": equalizerGridConfig,
+            "liquid-blobs": liquidBlobsConfig,
+            "neon-lines": neonLinesConfig,
+            "pulse-ring": {
+              backgroundColor: pulseRingBackground,
+              bandReactivity: pulseRingReactivity,
+              glowStrength: pulseRingGlow,
+              motion: pulseRingMotion,
+              primaryColor: pulseRingPrimary,
+              quality: pulseRingQuality,
+              rotationSpeed: pulseRingRotation,
+              secondaryColor: pulseRingSecondary,
+              sweepColor: pulseRingSweep,
+              tertiaryColor: pulseRingTertiary,
+              thickness: pulseRingThickness,
+            },
+            "radial-spikes": radialSpikesConfig,
+            "rounded-wobble-bars": roundedWobbleBarsConfig,
+            "spectrum-bars": spectrumBarsVfxConfig,
+            "starfield-burst": starfieldBurstConfig,
+            "tunnel-waves": tunnelWavesConfig,
+            "vortex-rings": vortexRingsConfig,
+            "waveform-ribbon": waveformRibbonConfig,
+          },
+        })
+      : isMeterMode
+        ? `const meter = createMeterDynamicsProcessor();
 const result = meter.process(
   analyzeMeter(samples, {
     channelMode: "${channelMode}",
@@ -1664,11 +1490,11 @@ const result = meter.process(
     showHistory: ${showMeterHistory}
   }}
 />`
-                            : visualMode === "spectrum"
-                              ? `const dynamics = createSpectrumDynamicsProcessor();\n\n<Spectrum\n  data={dynamics.process(\n    analyzeSpectrum(samples, {\n      sampleRate: ${sampleRate},\n      fftSize: ${spectrumAnalysis.fftSize},\n      allowLargeFft: ${spectrumAnalysis.allowLargeFft},\n      window: "${spectrumAnalysis.window}",\n      powerOfSineExponent: ${spectrumAnalysis.powerOfSineExponent},\n      minimumDecibels: ${spectrumAnalysis.minimumDecibels},\n      maximumDecibels: ${spectrumAnalysis.maximumDecibels}\n    }),\n    {\n      smoothingMode: "${dynamicsSettings.smoothingMode}",\n      smoothingFactor: ${dynamicsSettings.smoothingFactor},\n      attackMs: ${dynamicsSettings.attackMs},\n      releaseMs: ${dynamicsSettings.releaseMs},\n      inertiaMs: ${dynamicsSettings.inertiaMs},\n      fastPeaks: ${dynamicsSettings.fastPeaks},\n      normalizationEnabled: ${dynamicsSettings.normalizationEnabled},\n      normalizationTargetDb: ${dynamicsSettings.normalizationTargetDb},\n      normalizationMaxGainDb: ${dynamicsSettings.normalizationMaxGainDb},\n      gaussianRadius: ${dynamicsSettings.gaussianRadius},\n      highFrequencySlopeDbPerOctave: ${dynamicsSettings.highFrequencySlopeDbPerOctave},\n      rolloffBandwidthHz: ${dynamicsSettings.rolloffBandwidthHz},\n      rolloffAttenuationDb: ${dynamicsSettings.rolloffAttenuationDb}\n    },\n    { timestampMs: performance.now(), sourceState: "ready" }\n  ).frame}\n  config={{\n    renderer: "canvas2d",\n    mode: "spectrum",\n    geometry: "${spectrumGeometry}",\n    layout: "${spectrumLayout}",\n    radialInvert: ${radialInvert},\n    radialDeadzone: ${radialDeadzone.toFixed(2)},\n    radialArc: ${radialArc},\n    radialRotation: ${radialRotation},\n    roundedCaps: ${roundedCaps},\n    cornerRadius: ${cornerRadius},\n    frequencyScale: "${frequencyScale}",\n    lowFrequency: ${lowFrequency},\n    highFrequency: ${highFrequency},\n    minimumDecibels: ${minimumDecibels},\n    maximumDecibels: ${maximumDecibels},\n    interpolation: "${spectrumInterpolation}",\n    lineWidth: ${lineWidth},\n    barWidth: ${barWidth},\n    barGap: ${barGap},\n    colorMode: "${spectrumColorMode}",\n    pulseMode: "${spectrumPulseMode}",\n    colorRoles: {\n      base: { color: "${signalColor}", alpha: ${baseAlpha.toFixed(2)} },\n      middle: { color: "${middleColor}", alpha: ${middleAlpha.toFixed(2)} },\n      crest: { color: "${crestColor}", alpha: ${crestAlpha.toFixed(2)} },\n      accent: { color: "${accentColor}", alpha: ${accentAlpha.toFixed(2)} }\n    },\n    gradientRatio: ${gradientRatio.toFixed(2)},\n    middleDecibels: ${middleDecibels},\n    crestDecibels: ${crestDecibels},\n    showGrid: ${showSpectrumGrid}\n  }}\n/>`
-                              : visualMode === "envelope"
-                                ? `<Envelope\n  data={magnitudes}\n  ${timeDomainSizing === "fixed" ? `width={${fixedTimeDomainWidth}}\n  ` : ""}config={{\n    renderer: "canvas2d",\n    mode: "envelope",\n    channelMode: "${channelMode}",${channelMode === "single" ? `\n    channelIndex: ${channelIndex},` : ""}\n    channelLayout: "${channelLayout}",\n    channelGap: ${channelGap},\n    amplitudePlacement: "${envelopePlacement}",\n    orientation: "${orientation}",\n    amplitude: ${amplitude.toFixed(2)},\n    lineWidth: ${lineWidth.toFixed(1)},\n    color: "${signalColor}",\n    showCenterLine: ${showCenterLine}\n  }}\n/>`
-                                : `<Waveform\n  data={channels}\n  ${timeDomainSizing === "fixed" ? `width={${fixedTimeDomainWidth}}\n  ` : ""}config={{\n    renderer: "canvas2d",\n    mode: "waveform",\n    channelMode: "${channelMode}",${channelMode === "single" ? `\n    channelIndex: ${channelIndex},` : ""}\n    channelLayout: "${channelLayout}",\n    channelGap: ${channelGap},\n    amplitudePlacement: "${waveformPlacement}",\n    orientation: "${orientation}",\n    amplitude: ${amplitude.toFixed(2)},\n    lineWidth: ${lineWidth.toFixed(1)},\n    color: "${signalColor}",\n    showCenterLine: ${showCenterLine}\n  }}\n/>`;
+        : visualMode === "spectrum"
+          ? `const dynamics = createSpectrumDynamicsProcessor();\n\n<Spectrum\n  data={dynamics.process(\n    analyzeSpectrum(samples, {\n      sampleRate: ${sampleRate},\n      fftSize: ${spectrumAnalysis.fftSize},\n      allowLargeFft: ${spectrumAnalysis.allowLargeFft},\n      window: "${spectrumAnalysis.window}",\n      powerOfSineExponent: ${spectrumAnalysis.powerOfSineExponent},\n      minimumDecibels: ${spectrumAnalysis.minimumDecibels},\n      maximumDecibels: ${spectrumAnalysis.maximumDecibels}\n    }),\n    {\n      smoothingMode: "${dynamicsSettings.smoothingMode}",\n      smoothingFactor: ${dynamicsSettings.smoothingFactor},\n      attackMs: ${dynamicsSettings.attackMs},\n      releaseMs: ${dynamicsSettings.releaseMs},\n      inertiaMs: ${dynamicsSettings.inertiaMs},\n      fastPeaks: ${dynamicsSettings.fastPeaks},\n      normalizationEnabled: ${dynamicsSettings.normalizationEnabled},\n      normalizationTargetDb: ${dynamicsSettings.normalizationTargetDb},\n      normalizationMaxGainDb: ${dynamicsSettings.normalizationMaxGainDb},\n      gaussianRadius: ${dynamicsSettings.gaussianRadius},\n      highFrequencySlopeDbPerOctave: ${dynamicsSettings.highFrequencySlopeDbPerOctave},\n      rolloffBandwidthHz: ${dynamicsSettings.rolloffBandwidthHz},\n      rolloffAttenuationDb: ${dynamicsSettings.rolloffAttenuationDb}\n    },\n    { timestampMs: performance.now(), sourceState: "ready" }\n  ).frame}\n  config={{\n    renderer: "canvas2d",\n    mode: "spectrum",\n    geometry: "${spectrumGeometry}",\n    layout: "${spectrumLayout}",\n    radialInvert: ${radialInvert},\n    radialDeadzone: ${radialDeadzone.toFixed(2)},\n    radialArc: ${radialArc},\n    radialRotation: ${radialRotation},\n    roundedCaps: ${roundedCaps},\n    cornerRadius: ${cornerRadius},\n    frequencyScale: "${frequencyScale}",\n    lowFrequency: ${lowFrequency},\n    highFrequency: ${highFrequency},\n    minimumDecibels: ${minimumDecibels},\n    maximumDecibels: ${maximumDecibels},\n    interpolation: "${spectrumInterpolation}",\n    lineWidth: ${lineWidth},\n    barWidth: ${barWidth},\n    barGap: ${barGap},\n    colorMode: "${spectrumColorMode}",\n    pulseMode: "${spectrumPulseMode}",\n    colorRoles: {\n      base: { color: "${signalColor}", alpha: ${baseAlpha.toFixed(2)} },\n      middle: { color: "${middleColor}", alpha: ${middleAlpha.toFixed(2)} },\n      crest: { color: "${crestColor}", alpha: ${crestAlpha.toFixed(2)} },\n      accent: { color: "${accentColor}", alpha: ${accentAlpha.toFixed(2)} }\n    },\n    gradientRatio: ${gradientRatio.toFixed(2)},\n    middleDecibels: ${middleDecibels},\n    crestDecibels: ${crestDecibels},\n    showGrid: ${showSpectrumGrid}\n  }}\n/>`
+          : visualMode === "envelope"
+            ? `<Envelope\n  data={magnitudes}\n  ${timeDomainSizing === "fixed" ? `width={${fixedTimeDomainWidth}}\n  ` : ""}config={{\n    renderer: "canvas2d",\n    mode: "envelope",\n    channelMode: "${channelMode}",${channelMode === "single" ? `\n    channelIndex: ${channelIndex},` : ""}\n    channelLayout: "${channelLayout}",\n    channelGap: ${channelGap},\n    amplitudePlacement: "${envelopePlacement}",\n    orientation: "${orientation}",\n    amplitude: ${amplitude.toFixed(2)},\n    lineWidth: ${lineWidth.toFixed(1)},\n    color: "${signalColor}",\n    showCenterLine: ${showCenterLine}\n  }}\n/>`
+            : `<Waveform\n  data={channels}\n  ${timeDomainSizing === "fixed" ? `width={${fixedTimeDomainWidth}}\n  ` : ""}config={{\n    renderer: "canvas2d",\n    mode: "waveform",\n    channelMode: "${channelMode}",${channelMode === "single" ? `\n    channelIndex: ${channelIndex},` : ""}\n    channelLayout: "${channelLayout}",\n    channelGap: ${channelGap},\n    amplitudePlacement: "${waveformPlacement}",\n    orientation: "${orientation}",\n    amplitude: ${amplitude.toFixed(2)},\n    lineWidth: ${lineWidth.toFixed(1)},\n    color: "${signalColor}",\n    showCenterLine: ${showCenterLine}\n  }}\n/>`;
     const rendererCode = isVfxMode
       ? code
       : code.includes("renderer:")
@@ -1676,8 +1502,10 @@ const result = meter.process(
         : code.replace("config={{", `config={{\n    renderer: "${coreRenderer}",`);
     try {
       await navigator.clipboard.writeText(rendererCode);
+      setCopySnippet(rendererCode);
       setCopyState("copied");
     } catch {
+      setCopySnippet(rendererCode);
       setCopyState("failed");
     }
   };
@@ -1750,8 +1578,40 @@ const result = meter.process(
         } as CSSProperties)
       : undefined;
 
+  useEffect(() => {
+    if (copyState !== "copied") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
+  const sourceSubtitle = microphoneSource
+    ? "Live microphone · 48 kHz"
+    : recordedSource
+      ? `${recordedSource.getTransportSnapshot().name} · local, never uploaded`
+      : "Deterministic demo · signed PCM · 48 kHz";
+  const inspectorTitle = `${visualMode.replaceAll("-", " ")} · ${rendererCapabilities.label}`;
+  const vfxAvailability = getVfxControlAvailability(renderer);
+  const vfxModeTitle = recordedSource ? "Recorded peaks cannot drive VFX." : vfxAvailability.reason;
+  const sessionError =
+    sessionSnapshot.status.state === "error" ? sessionSnapshot.status.error.message : undefined;
+  const statusLabel = `${(sessionSnapshot.source?.kind ?? "no source").toUpperCase()} / ${sessionSnapshot.status.state.toUpperCase()}${sessionError ? ` · ${sessionError}` : ""}`;
+  const statusTone =
+    sessionSnapshot.status.state === "error" || webglStatus?.state === "unavailable"
+      ? "error"
+      : sessionSnapshot.status.state === "connecting" || webglStatus?.state === "context-lost"
+        ? "busy"
+        : sessionSnapshot.status.state === "muted" || sessionSnapshot.status.state === "silent"
+          ? "warn"
+          : "ready";
+
   return (
     <div className="workbench" data-view={view}>
+      <a className="skip-link" href="#artifact-title">
+        Skip to signal
+      </a>
+      <a className="skip-link" href="#inspector">
+        Skip to controls
+      </a>
       <main className="workbench-main">
         <header className="topbar">
           <div className="brand-lockup">
@@ -1764,7 +1624,7 @@ const result = meter.process(
             </span>
             <div>
               <h1>Signal Workbench</h1>
-              <p>Deterministic demo · signed PCM · 48 kHz</p>
+              <p>{sourceSubtitle}</p>
             </div>
           </div>
           <div className="view-switch" role="group" aria-label="Workbench view">
@@ -1781,10 +1641,18 @@ const result = meter.process(
               Focus
             </button>
           </div>
-          <div className="status-readout" aria-label="Signal status">
-            <span className="status-dot" />
-            {sessionSnapshot.source?.kind.toUpperCase() ?? "NO SOURCE"} /{" "}
-            {sessionSnapshot.status.state.toUpperCase()}
+          <div
+            className="status-readout"
+            aria-label="Signal status"
+            data-tone={statusTone}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="status-dot" data-tone={statusTone} />
+            {statusLabel}
+            {webglStatus && webglStatus.state !== "ready" && webglStatus.state !== "initializing"
+              ? ` · GPU ${webglStatus.state.replaceAll("-", " ")}`
+              : ""}
           </div>
         </header>
 
@@ -1835,6 +1703,7 @@ const result = meter.process(
                       config={pulseRingConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isNeonLinesMode ? (
                     <NeonLines
@@ -1843,6 +1712,7 @@ const result = meter.process(
                       config={neonLinesConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isEqualizerGridMode ? (
                     <EqualizerGrid
@@ -1851,6 +1721,7 @@ const result = meter.process(
                       config={equalizerGridConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isWaveformRibbonMode ? (
                     <WaveformRibbon
@@ -1859,6 +1730,7 @@ const result = meter.process(
                       config={waveformRibbonConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isRoundedWobbleBarsMode ? (
                     <RoundedWobbleBars
@@ -1867,6 +1739,7 @@ const result = meter.process(
                       config={roundedWobbleBarsConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isSpectrumBarsVfxMode ? (
                     <SpectrumBars
@@ -1875,6 +1748,7 @@ const result = meter.process(
                       config={spectrumBarsVfxConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isRadialSpikesMode ? (
                     <RadialSpikes
@@ -1883,6 +1757,7 @@ const result = meter.process(
                       config={radialSpikesConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isTunnelWavesMode ? (
                     <TunnelWaves
@@ -1891,6 +1766,7 @@ const result = meter.process(
                       config={tunnelWavesConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isVortexRingsMode ? (
                     <VortexRings
@@ -1899,6 +1775,7 @@ const result = meter.process(
                       config={vortexRingsConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : isLiquidBlobsMode ? (
                     <LiquidBlobs
@@ -1907,6 +1784,7 @@ const result = meter.process(
                       config={liquidBlobsConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   ) : (
                     <StarfieldBurst
@@ -1915,6 +1793,7 @@ const result = meter.process(
                       config={starfieldBurstConfig}
                       data={vfxFrame}
                       height="100%"
+                      onRendererStatusChange={setWebglStatus}
                     />
                   )
                 ) : (
@@ -2070,6 +1949,40 @@ const result = meter.process(
               {renderer === "webgl2" && !isVfxMode ? (
                 <div className="signal-policy-state" role="status">
                   Canvas 2D fallback · WebGL2 is scoped to clean-room VFX modes
+                  <div className="recovery-actions">
+                    <button type="button" onClick={() => setVisualMode("pulse-ring")}>
+                      Open Pulse Ring
+                    </button>
+                    <button type="button" onClick={() => setRenderer("canvas2d")}>
+                      Use Canvas 2D
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {isVfxMode && renderer !== "webgl2" ? (
+                <div className="signal-policy-state" role="status">
+                  <strong>{visualMode} needs WebGL2</strong>
+                  <small>
+                    Select the WebGL2 rendering engine. Source and controls are preserved.
+                  </small>
+                  <div className="recovery-actions">
+                    <button type="button" onClick={() => setRenderer("webgl2")}>
+                      Switch to WebGL2
+                    </button>
+                    <button type="button" onClick={() => setVisualMode("waveform")}>
+                      Use Waveform
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {webglStatus?.state === "unavailable" ? (
+                <div className="signal-policy-state" role="status">
+                  <small>{webglStatus.message}</small>
+                  <div className="recovery-actions">
+                    <button type="button" onClick={() => setRenderer("canvas2d")}>
+                      Use Canvas 2D
+                    </button>
+                  </div>
                 </div>
               ) : null}
               {showOverlays &&
@@ -2260,7 +2173,7 @@ const result = meter.process(
                       ariaLabel={`${candidate.label} preset thumbnail`}
                       data={createDemoWaveform({
                         phase: candidate.phase,
-                        sampleCount: 384,
+                        sampleCount: 256,
                       })}
                       config={{
                         ...timeDomainConfig,
@@ -2290,13 +2203,13 @@ const result = meter.process(
         </section>
       </main>
 
-      <aside className="inspector" aria-label="Waveform controls">
+      <aside className="inspector" id="inspector" aria-label="Waveform controls">
         <header className="inspector-header">
           <div>
             <span className="eyebrow">PLAYGROUND</span>
-            <h2>Signal 013</h2>
+            <h2>{inspectorTitle}</h2>
           </div>
-          <span className="version-tag">v0.1 core</span>
+          <span className="version-tag">playground</span>
         </header>
 
         <div className="inspector-scroll">
@@ -2315,6 +2228,7 @@ const result = meter.process(
               <MicrophoneControl
                 source={microphoneSource}
                 onDisconnect={() => setMicrophoneSource(null)}
+                onReconnect={() => setMicrophoneSource(createMicrophoneSource())}
               />
             ) : (
               <button
@@ -2343,7 +2257,8 @@ const result = meter.process(
                 type="file"
                 accept="audio/*"
                 onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
+                  const input = event.currentTarget;
+                  const file = input.files?.[0];
                   if (!file) return;
                   setVisualMode("waveform");
                   setMicrophoneSource(null);
@@ -2356,12 +2271,26 @@ const result = meter.process(
                       name: file.name,
                     }),
                   );
+                  input.value = "";
                 }}
               />
             </label>
+            {recordedSource ? <RecordedSourceStatus source={recordedSource} /> : null}
+            {(recordedSource || microphoneSource) && (
+              <button
+                type="button"
+                className="source-action"
+                onClick={() => {
+                  setRecordedSource(null);
+                  setMicrophoneSource(null);
+                }}
+              >
+                Use demo
+              </button>
+            )}
             <p className="control-note">
               {recordedSource
-                ? "Decoded and played locally. The file never leaves this browser."
+                ? "The file stays in this browser and is never uploaded."
                 : microphoneSource
                   ? "Capture started only after your action. Disconnect releases package-owned tracks."
                   : "No permission, network, or audio device required."}
@@ -2441,128 +2370,31 @@ const result = meter.process(
               >
                 Stepped meter
               </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "pulse-ring"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("pulse-ring")}
-              >
-                Pulse Ring
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "neon-lines"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("neon-lines")}
-              >
-                Neon Lines
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "equalizer-grid"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("equalizer-grid")}
-              >
-                Equalizer Grid
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "waveform-ribbon"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("waveform-ribbon")}
-              >
-                Waveform Ribbon
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "rounded-wobble-bars"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("rounded-wobble-bars")}
-              >
-                Wobble Bars
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "spectrum-bars"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("spectrum-bars")}
-              >
-                Spectrum Bars VFX
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "radial-spikes"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("radial-spikes")}
-              >
-                Radial Spikes
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "tunnel-waves"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("tunnel-waves")}
-              >
-                Tunnel Waves
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "vortex-rings"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("vortex-rings")}
-              >
-                Vortex Rings
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "liquid-blobs"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("liquid-blobs")}
-              >
-                Liquid Blobs
-              </button>
-              <button
-                type="button"
-                aria-describedby={
-                  recordedSource ? "time-domain-source-limit" : "renderer-support-note"
-                }
-                aria-pressed={visualMode === "starfield-burst"}
-                disabled={Boolean(recordedSource) || renderer !== "webgl2"}
-                onClick={() => setVisualMode("starfield-burst")}
-              >
-                Starfield Burst
-              </button>
+              {VFX_MODE_BUTTONS.map((button) => (
+                <button
+                  type="button"
+                  key={button.id}
+                  aria-describedby={
+                    recordedSource
+                      ? "time-domain-source-limit"
+                      : vfxModeTitle
+                        ? "vfx-engine-limit"
+                        : undefined
+                  }
+                  aria-pressed={visualMode === button.id}
+                  disabled={Boolean(recordedSource) || !vfxAvailability.enabled}
+                  title={vfxModeTitle}
+                  onClick={() => setVisualMode(button.id)}
+                >
+                  {button.label}
+                </button>
+              ))}
             </div>
+            {vfxModeTitle ? (
+              <p className="visually-hidden" id="vfx-engine-limit">
+                {vfxModeTitle}
+              </p>
+            ) : null}
             <SelectControl
               definition={{
                 description:
@@ -2732,7 +2564,9 @@ const result = meter.process(
                       : formatOverlayInspection(overlayInspection)
               }
             />
-            <p className="control-note">{overlayEvent}</p>
+            <p className="control-note" role="status" aria-live="polite">
+              {overlayEvent}
+            </p>
           </ControlSection>
 
           {isMeterMode ? (
@@ -5424,6 +5258,11 @@ const result = meter.process(
             <IconRefresh size={15} aria-hidden="true" />
             Reset
           </button>
+          {undoReset ? (
+            <button type="button" className="secondary-action" onClick={() => undoReset()}>
+              Undo reset
+            </button>
+          ) : null}
           <button type="button" className="primary-action" onClick={copyCode}>
             {copyState === "copied" ? (
               <IconCheck size={15} aria-hidden="true" />
@@ -5439,10 +5278,21 @@ const result = meter.process(
                 : "Copy code"}
           </button>
           <span className="copy-status" aria-live="polite">
-            {copyState === "failed"
-              ? "Clipboard unavailable. Try again after granting access."
-              : ""}
+            {copyState === "copied"
+              ? `Copied ${rendererCapabilities.label} snippet`
+              : copyState === "failed"
+                ? "Clipboard unavailable. Select the snippet below and copy it."
+                : ""}
           </span>
+          {copyState === "failed" ? (
+            <textarea
+              aria-label="Generated snippet"
+              className="copy-fallback"
+              readOnly
+              rows={8}
+              value={copySnippet}
+            />
+          ) : null}
         </footer>
       </aside>
     </div>
@@ -5519,7 +5369,7 @@ function spectrumDynamicsInputState(status: WaveformSessionStatus): SpectrumInpu
   return "ready";
 }
 
-function ControlSection({
+const ControlSection = memo(function ControlSection({
   children,
   title,
 }: {
@@ -5532,7 +5382,7 @@ function ControlSection({
       <div className="control-stack">{children}</div>
     </section>
   );
-}
+});
 
 function StaticRow({ label, value }: { readonly label: string; readonly value: string }) {
   return (
@@ -5660,38 +5510,6 @@ function ColorRoleControl({
   );
 }
 
-function MicrophoneControl({
-  onDisconnect,
-  source,
-}: {
-  readonly onDisconnect: () => void;
-  readonly source: MicrophoneSource;
-}) {
-  const snapshot = useMicrophoneSource(source);
-  const recovery =
-    snapshot.state === "denied"
-      ? "Permission denied. Allow microphone access in the browser, then reconnect."
-      : snapshot.state === "unavailable"
-        ? "No usable microphone. Check the device, then reconnect."
-        : snapshot.state === "ended"
-          ? "Microphone disconnected. Check the device, then disconnect and reconnect."
-          : snapshot.state === "muted"
-            ? "The microphone input is muted. Unmute the device to continue."
-            : snapshot.error?.message;
-  return (
-    <div className="microphone-control">
-      <div role="status" aria-label="Microphone status" aria-live="polite">
-        <span className="microphone-dot" data-state={snapshot.state} aria-hidden="true" />
-        Microphone · {snapshot.state}
-      </div>
-      {recovery ? <p>{recovery}</p> : null}
-      <button type="button" className="source-action" onClick={onDisconnect}>
-        Disconnect microphone
-      </button>
-    </div>
-  );
-}
-
 interface RangeControlProps {
   readonly disabled?: boolean;
   readonly disabledReason?: string;
@@ -5731,10 +5549,10 @@ function RangeControl({
         step={step}
         value={value}
         disabled={disabled}
-        aria-describedby={disabledReason ? reasonId : undefined}
+        aria-describedby={disabled && disabledReason ? reasonId : undefined}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
-      {disabledReason ? (
+      {disabled && disabledReason ? (
         <small className="capability-note" id={reasonId}>
           {disabledReason}
         </small>

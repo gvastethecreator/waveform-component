@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import type { MicrophoneSource, RecordedAudioSource } from "waveform-component";
 import App from "./App";
+import { MicrophoneControl, RecordedSourceStatus } from "./sourceStatus";
 
 describe("Signal Workbench tracer", () => {
   it("separates visual mode from rendering engine and updates real controls", () => {
@@ -288,6 +292,9 @@ describe("Signal Workbench tracer", () => {
     expect(pulseRing).toHaveAttribute("data-webgl-state", "unavailable");
     expect(pulseRing).toHaveAttribute("data-webgl-resources", "0/0/0");
     expect(screen.getByText("WEBGL2_UNAVAILABLE")).toBeVisible();
+    expect(screen.getByRole("status", { name: "Signal status" })).toHaveTextContent(
+      /GPU unavailable/,
+    );
     expect(
       screen.queryByRole("group", {
         name: "pulse-ring semantic interaction overlay",
@@ -645,5 +652,170 @@ describe("Signal Workbench tracer", () => {
     expect(reactHandle).toHaveAttribute("aria-valuenow", String(previous + 1));
     expect(screen.getByRole("slider", { name: "React level" })).toHaveValue(String(previous + 1));
     expect(screen.getByRole("combobox", { name: /Overlay direction/ })).toBeDisabled();
+  });
+
+  it("keeps a source-honest header, skip links, and a live readable status", async () => {
+    render(<App />);
+    await screen.findByText("DEMO / READY");
+    expect(screen.getByText("Deterministic demo · signed PCM · 48 kHz")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Skip to signal" })).toHaveAttribute(
+      "href",
+      "#artifact-title",
+    );
+    expect(screen.getByRole("link", { name: "Skip to controls" })).toHaveAttribute(
+      "href",
+      "#inspector",
+    );
+    const status = screen.getByRole("status", { name: "Signal status" });
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("DEMO / READY");
+    expect(screen.getByRole("heading", { name: /waveform · canvas 2d/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Signal 013" })).not.toBeInTheDocument();
+  });
+
+  it("announces copy success and offers a selectable snippet when the clipboard is blocked", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(writeText).toHaveBeenCalled();
+    expect(screen.getByText(/Copied Canvas 2D snippet/i)).toBeInTheDocument();
+
+    writeText.mockRejectedValueOnce(new Error("denied"));
+    await user.click(screen.getByRole("button", { name: /Copied|Copy code/ }));
+    expect(screen.getByLabelText("Generated snippet")).toBeInTheDocument();
+    expect(screen.getByText(/Clipboard unavailable/i)).toBeInTheDocument();
+  });
+
+  it("restores the demo without a full Reset and can undo Reset", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    fireEvent.change(screen.getByRole("slider", { name: "Amplitude" }), {
+      target: { value: "1.2" },
+    });
+    expect(screen.getByText("1.20×")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("0.86×")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Undo reset" }));
+    expect(screen.getByText("1.20×")).toBeInTheDocument();
+  });
+
+  it("recovers when visual mode and rendering engine disagree", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByRole("combobox", { name: /Rendering engine/ }), "webgl2");
+    expect(screen.getByRole("button", { name: "Open Pulse Ring" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pulse Ring" })).not.toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Open Pulse Ring" }));
+    expect(screen.getByRole("button", { name: "Pulse Ring" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /Rendering engine/ }),
+      "canvas2d",
+    );
+    expect(screen.getByRole("button", { name: "Switch to WebGL2" })).toBeInTheDocument();
+  });
+
+  it("names the WebGL2 requirement on every disabled VFX mode button", () => {
+    render(<App />);
+    for (const name of [
+      "Pulse Ring",
+      "Neon Lines",
+      "Equalizer Grid",
+      "Waveform Ribbon",
+      "Wobble Bars",
+      "Spectrum Bars VFX",
+      "Radial Spikes",
+      "Tunnel Waves",
+      "Vortex Rings",
+      "Liquid Blobs",
+      "Starfield Burst",
+    ]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute(
+        "title",
+        "Requires the WebGL2 rendering engine.",
+      );
+    }
+  });
+
+  it("detaches a live source with Use demo without Reset", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("DEMO / READY");
+    await user.click(screen.getByRole("button", { name: "Connect microphone" }));
+    expect(await screen.findByRole("button", { name: "Use demo" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Use demo" }));
+    expect(screen.queryByRole("button", { name: "Use demo" })).not.toBeInTheDocument();
+    expect(await screen.findByText("DEMO / READY")).toBeInTheDocument();
+    expect(screen.getByText("Deterministic demo · signed PCM · 48 kHz")).toBeInTheDocument();
+  });
+
+  it("offers Reconnect after microphone denial without a prior Disconnect", () => {
+    const onReconnect = vi.fn();
+    const snapshot = Object.freeze({ state: "denied" as const });
+    render(
+      <MicrophoneControl
+        onDisconnect={() => {}}
+        onReconnect={onReconnect}
+        source={
+          {
+            getMicrophoneSnapshot: () => snapshot,
+            subscribeMicrophone: () => () => {},
+          } as unknown as MicrophoneSource
+        }
+      />,
+    );
+    expect(screen.getByRole("status", { name: "Microphone status" })).toHaveTextContent(
+      "Microphone · denied",
+    );
+    expect(
+      screen.getByText(
+        "Permission denied. Allow microphone access in the browser, then reconnect.",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reconnect microphone" }));
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports file decoding and decode errors in Source and transport", () => {
+    const loadingSnapshot = Object.freeze({
+      buffered: 0,
+      currentTime: 0,
+      duration: 0,
+      name: "clip.wav",
+      state: "loading" as const,
+    });
+    const errorSnapshot = Object.freeze({
+      buffered: 0,
+      currentTime: 0,
+      duration: 0,
+      name: "clip.wav",
+      state: "error" as const,
+    });
+    const loading = {
+      getTransportSnapshot: () => loadingSnapshot,
+      subscribeTransport: () => () => {},
+    } as unknown as RecordedAudioSource;
+    const failed = {
+      getTransportSnapshot: () => errorSnapshot,
+      subscribeTransport: () => () => {},
+    } as unknown as RecordedAudioSource;
+    const { rerender } = render(<RecordedSourceStatus source={loading} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Decoding clip.wav…");
+    rerender(<RecordedSourceStatus source={failed} />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "clip.wav could not be decoded. Choose the file again or use demo.",
+    );
+  });
+
+  it("keeps header status readable at 640px", () => {
+    const css = readFileSync(join(process.cwd(), "playground/styles.css"), "utf8");
+    const media = css.match(/@media \(max-width: 640px\) \{[\s\S]*?\.status-readout \{([^}]+)\}/);
+    expect(media?.[1]).toMatch(/font-size:\s*0\.58rem/);
+    expect(media?.[1]).not.toMatch(/font-size:\s*0\s*;/);
+    render(<App />);
+    expect(screen.getByRole("status", { name: "Signal status" })).toHaveClass("status-readout");
   });
 });
