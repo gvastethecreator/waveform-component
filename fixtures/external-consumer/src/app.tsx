@@ -84,6 +84,9 @@ import {
   type WaveformFrame,
   type RecordedAudioSource,
 } from "waveform-component";
+import { createWaveformSession as createSessionFromSubpath } from "waveform-component/session";
+
+createSessionFromSubpath();
 
 const samples = createDemoWaveform({ sampleCount: 512 });
 const frame = createStaticWaveformFrame(samples, { sampleRate: 48_000 });

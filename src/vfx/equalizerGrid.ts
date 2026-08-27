@@ -1,11 +1,16 @@
 import type { BandEnergyFrame } from "../types";
 import {
-  VFX_CONTROL_CONTEXT,
-  type VfxColorControlDefinition,
-  type VfxNumericControlDefinition,
-  type VfxPreset,
-  type VfxSelectControlDefinition,
-  type VfxSurfaceConfig,
+  vfxColorControl as colorControl,
+  vfxMotionControl,
+  vfxNumberControl as numberControl,
+  vfxQualityControl,
+} from "./controlFactories";
+import type {
+  VfxColorControlDefinition,
+  VfxNumericControlDefinition,
+  VfxPreset,
+  VfxSelectControlDefinition,
+  VfxSurfaceConfig,
 } from "./schema";
 import {
   clampFinite,
@@ -178,8 +183,11 @@ export const EQUALIZER_GRID_CONTROL_DEFINITIONS: readonly EqualizerGridControlDe
       "High-frequency and peak color stop.",
       DEFAULT_EQUALIZER_GRID_CONFIG.gradientColor4,
     ),
-    motionControl(DEFAULT_EQUALIZER_GRID_CONFIG.motion),
-    qualityControl(DEFAULT_EQUALIZER_GRID_CONFIG.quality),
+    vfxMotionControl(
+      DEFAULT_EQUALIZER_GRID_CONFIG.motion,
+      "Controls deterministic shimmer while preserving a stable static grid.",
+    ),
+    vfxQualityControl(DEFAULT_EQUALIZER_GRID_CONFIG.quality),
   ]);
 
 export const EQUALIZER_GRID_PRESETS: readonly VfxPreset<EqualizerGridConfig>[] = Object.freeze([
@@ -285,79 +293,6 @@ export function getEqualizerGridPreset(id: EqualizerGridPresetId): VfxPreset<Equ
   return (
     EQUALIZER_GRID_PRESETS.find((candidate) => candidate.id === id) ?? EQUALIZER_GRID_PRESETS[0]
   );
-}
-
-function numberControl<
-  Id extends Extract<EqualizerGridControlDefinition, { type: "number" }>["id"],
->(
-  definition: Omit<VfxNumericControlDefinition<Id>, keyof typeof VFX_CONTROL_CONTEXT | "type">,
-): VfxNumericControlDefinition<Id> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    ...definition,
-    constraints: Object.freeze([...definition.constraints]),
-    type: "number",
-  });
-}
-
-function colorControl<
-  Id extends
-    | "backgroundColor"
-    | "gradientColor1"
-    | "gradientColor2"
-    | "gradientColor3"
-    | "gradientColor4",
->(id: Id, label: string, description: string, defaultValue: string): VfxColorControlDefinition<Id> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "Must resolve to a CSS color; invalid values use the role default",
-    ]),
-    defaultValue,
-    description,
-    id,
-    label,
-    type: "color",
-    unit: "css-color",
-  });
-}
-
-function motionControl(
-  defaultValue: EqualizerGridConfig["motion"],
-): VfxSelectControlDefinition<"motion", EqualizerGridConfig["motion"]> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "auto follows prefers-reduced-motion",
-      "reduced draws one deterministic frame",
-    ]),
-    defaultValue,
-    description: "Controls deterministic shimmer while preserving a stable static grid.",
-    id: "motion",
-    label: "Motion",
-    options: Object.freeze(["auto", "full", "reduced"] as const),
-    type: "select",
-    unit: "enum",
-  });
-}
-
-function qualityControl(
-  defaultValue: EqualizerGridConfig["quality"],
-): VfxSelectControlDefinition<"quality", EqualizerGridConfig["quality"]> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "DPR caps are low=1, balanced=1.5, high=2",
-      "The absolute pixel and dimension ceilings always apply",
-    ]),
-    defaultValue,
-    description: "Caps actual backing-buffer DPR and pixel allocation.",
-    id: "quality",
-    label: "GPU quality",
-    options: Object.freeze(["low", "balanced", "high"] as const),
-    type: "select",
-    unit: "enum",
-  });
 }
 
 function preset(

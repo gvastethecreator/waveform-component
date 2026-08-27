@@ -1,16 +1,13 @@
-import { useMemo } from "react";
 import type { CSSProperties, HTMLAttributes } from "react";
-import {
-  createWebglPulseRingRenderer,
-  type WebglRendererStatus,
-} from "../renderers/webgl2PulseRing";
+import type { WebglRendererStatus } from "../renderers/webgl2BandVfx";
+import { createWebglPulseRingRenderer } from "../renderers/webgl2PulseRing";
 import type { BandEnergyFrame } from "../types";
 import {
   resolvePulseRingConfig,
   type PulseRingConfig,
   type PulseRingConfigInput,
 } from "../vfx/pulseRing";
-import { BandVfxSurface } from "./BandVfxSurface";
+import { createBandVfxComponent } from "./BandVfxSurface";
 
 export interface PulseRingProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "color"> {
   readonly ariaLabel?: string;
@@ -21,25 +18,15 @@ export interface PulseRingProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   readonly width?: number | string;
 }
 
-export function PulseRing({
-  ariaLabel = "Audio-reactive Pulse Ring",
-  config: configInput,
-  ...props
-}: PulseRingProps) {
-  const config = useMemo(() => resolvePulseRingConfig(configInput), [configInput]);
-  return (
-    <BandVfxSurface
-      {...props}
-      ariaLabel={ariaLabel}
-      config={config}
-      createRenderer={createWebglPulseRingRenderer}
-      effectId="pulse-ring"
-      fallback={pulseRingFallback}
-      forcedColorConfig={forcedPulseRingConfig}
-      stateAttribute="data-pulse-ring-state"
-    />
-  );
-}
+export const PulseRing = createBandVfxComponent<PulseRingConfig, PulseRingConfigInput>({
+  createRenderer: createWebglPulseRingRenderer,
+  defaultAriaLabel: "Audio-reactive Pulse Ring",
+  effectId: "pulse-ring",
+  fallback: pulseRingFallback,
+  forcedColorConfig: forcedPulseRingConfig,
+  resolveConfig: resolvePulseRingConfig,
+  stateAttribute: "data-pulse-ring-state",
+});
 
 function forcedPulseRingConfig(config: PulseRingConfig, darkScheme: boolean): PulseRingConfig {
   return Object.freeze({

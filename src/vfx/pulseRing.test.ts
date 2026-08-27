@@ -49,6 +49,21 @@ describe("Pulse Ring contract", () => {
       expect(control.constraints.length).toBeGreaterThan(0);
       expect(control.unit.length).toBeGreaterThan(0);
       expect(control.visibleWhen).toBe("always");
+      expect(Object.isFrozen(control)).toBe(true);
+    });
+    expect(
+      PULSE_RING_CONTROL_DEFINITIONS.find((control) => control.id === "thickness"),
+    ).toMatchObject({
+      maximum: 0.18,
+      minimum: 0.01,
+      type: "number",
+      unit: "ratio",
+    });
+    expect(
+      PULSE_RING_CONTROL_DEFINITIONS.find((control) => control.id === "primaryColor"),
+    ).toMatchObject({
+      type: "color",
+      unit: "css-color",
     });
   });
 

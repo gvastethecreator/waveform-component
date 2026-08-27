@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { VFX_EFFECT_IDS } from "../vfx/schema";
 import {
   CANVAS2D_RENDERER_CAPABILITIES,
   BUILTIN_RENDERER_CATALOG,
@@ -7,6 +8,7 @@ import {
   SVG_RENDERER_CAPABILITIES,
   WEBGL2_RENDERER_CAPABILITIES,
   getRendererSupport,
+  getVfxControlAvailability,
 } from "./capabilities";
 
 describe("renderer capabilities", () => {
@@ -46,6 +48,8 @@ describe("renderer capabilities", () => {
     expect(WEBGL2_RENDERER_CAPABILITIES.layouts).toEqual(["radial", "rectangular"]);
     expect(WEBGL2_RENDERER_CAPABILITIES.limits.maximumBands).toBe(16);
     expect(WEBGL2_RENDERER_CAPABILITIES.supportsVfx).toBe(true);
+    expect(WEBGL2_RENDERER_CAPABILITIES.semanticOverlays).toBe("none");
+    expect(WEBGL2_RENDERER_CAPABILITIES.modes).toEqual([...VFX_EFFECT_IDS]);
   });
 
   it("rejects frame/mode mismatches and reports SVG degradation instead of ignoring it", () => {
@@ -163,5 +167,17 @@ describe("renderer capabilities", () => {
         }).reasons,
       ).toEqual([`SVG does not support ${mode} mode.`]);
     }
+    expect(
+      getRendererSupport("webgl2", {
+        channelCount: 2,
+        frameKind: "waveform",
+        mode: "waveform",
+      }).reasons,
+    ).toEqual(["WebGL2 does not support waveform mode."]);
+    expect(getVfxControlAvailability("webgl2")).toEqual({ enabled: true });
+    expect(getVfxControlAvailability("canvas2d")).toEqual({
+      enabled: false,
+      reason: "Requires the WebGL2 rendering engine.",
+    });
   });
 });

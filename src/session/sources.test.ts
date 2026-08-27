@@ -102,4 +102,25 @@ describe("source adapters", () => {
     expect(disconnect).not.toHaveBeenCalled();
     expect(track.stop).not.toHaveBeenCalled();
   });
+
+  it("publishes an explicit empty waveform frame for media-stream and audio-node sources", async () => {
+    const stream = {
+      getAudioTracks: () => [new TrackStub()],
+    } as unknown as MediaStream;
+    const streamSession = createWaveformSession();
+    await streamSession.attach(createMediaStreamWaveformSource(stream));
+    expect(streamSession.getSnapshot().frame).toMatchObject({
+      kind: "waveform",
+      sampleCount: 0,
+      state: "empty",
+    });
+
+    const nodeSession = createWaveformSession();
+    await nodeSession.attach(createAudioNodeWaveformSource({} as AudioNode));
+    expect(nodeSession.getSnapshot().frame).toMatchObject({
+      kind: "waveform",
+      sampleCount: 0,
+      state: "empty",
+    });
+  });
 });

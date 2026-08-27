@@ -8,9 +8,15 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     lib: {
-      entry: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+      entry: {
+        index: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+        session: fileURLToPath(new URL("./src/entries/session.ts", import.meta.url)),
+        analysis: fileURLToPath(new URL("./src/entries/analysis.ts", import.meta.url)),
+        vfx: fileURLToPath(new URL("./src/entries/vfx.ts", import.meta.url)),
+        react: fileURLToPath(new URL("./src/entries/react.ts", import.meta.url)),
+      },
       formats: ["es"],
-      fileName: "index",
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],

@@ -121,6 +121,7 @@ export {
   SVG_RENDERER_CAPABILITIES,
   WEBGL2_RENDERER_CAPABILITIES,
   getRendererSupport,
+  getVfxControlAvailability,
 } from "./renderers/capabilities";
 export type {
   CoreRendererMode,
@@ -158,15 +159,22 @@ export type {
   SvgRenderOptions,
   SvgScene,
 } from "./renderers/svgTypes";
-export { WebglRendererError, createWebglPulseRingRenderer } from "./renderers/webgl2PulseRing";
+export { WebglRendererError, createWebglBandVfxRenderer } from "./renderers/webgl2BandVfx";
 export type {
-  WebglPulseRingRenderOptions,
-  WebglPulseRingRenderer,
-  WebglPulseRingRendererOptions,
+  WebglBandVfxDefinition,
+  WebglBandVfxRenderOptions,
+  WebglBandVfxRenderer,
+  WebglBandVfxRendererOptions,
   WebglRendererDiagnostics,
   WebglRendererErrorCode,
   WebglRendererState,
   WebglRendererStatus,
+} from "./renderers/webgl2BandVfx";
+export { createWebglPulseRingRenderer } from "./renderers/webgl2PulseRing";
+export type {
+  WebglPulseRingRenderOptions,
+  WebglPulseRingRenderer,
+  WebglPulseRingRendererOptions,
 } from "./renderers/webgl2PulseRing";
 export { createWebglNeonLinesRenderer } from "./renderers/webgl2NeonLines";
 export type {
@@ -579,6 +587,14 @@ export type {
   VfxSelectControlDefinition,
   VfxSurfaceConfig,
 } from "./vfx/schema";
+export { isVfxEffectId, VFX_CONTROL_CONTEXT, VFX_EFFECT_IDS } from "./vfx/schema";
+export {
+  vfxBooleanControl,
+  vfxColorControl,
+  vfxMotionControl,
+  vfxNumberControl,
+  vfxQualityControl,
+} from "./vfx/controlFactories";
 export type {
   PulseRingConfig,
   PulseRingConfigInput,

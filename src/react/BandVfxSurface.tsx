@@ -88,6 +88,9 @@ export function BandVfxSurface<Config extends VfxSurfaceConfig>({
   const [status, setStatus] = useState<WebglRendererStatus>(INITIAL_STATUS);
   const [diagnostics, setDiagnostics] = useState<WebglRendererDiagnostics>(EMPTY_DIAGNOSTICS);
   const [isIntersecting, setIsIntersecting] = useState(true);
+  const [documentVisible, setDocumentVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
+  );
   const [size, setSize] = useState<WebglDrawingBufferSize | null>(null);
 
   useEffect(() => {
@@ -154,9 +157,24 @@ export function BandVfxSurface<Config extends VfxSurfaceConfig>({
   }, [onRendererStatusChange, status]);
 
   useEffect(() => {
+    if (typeof document === "undefined") return;
+    const update = () => setDocumentVisible(!document.hidden);
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
+  useEffect(() => {
     const renderer = rendererRef.current;
     const canvas = canvasRef.current;
-    if (!renderer || !canvas || status.state !== "ready" || reducedMotion || !isIntersecting)
+    if (
+      !renderer ||
+      !canvas ||
+      status.state !== "ready" ||
+      reducedMotion ||
+      !isIntersecting ||
+      !documentVisible
+    )
       return;
     let active = true;
     let frameHandle = 0;
@@ -175,7 +193,7 @@ export function BandVfxSurface<Config extends VfxSurfaceConfig>({
       active = false;
       cancelAnimationFrame(frameHandle);
     };
-  }, [isIntersecting, reducedMotion, status.state]);
+  }, [documentVisible, isIntersecting, reducedMotion, status.state]);
 
   useEffect(() => {
     const renderer = rendererRef.current;
@@ -200,7 +218,7 @@ export function BandVfxSurface<Config extends VfxSurfaceConfig>({
       data-vfx-state={data.state}
       data-webgl-animation={
         status.state === "ready" && !reducedMotion
-          ? isIntersecting
+          ? isIntersecting && documentVisible
             ? "running"
             : "paused"
           : "static"
@@ -261,6 +279,56 @@ export function BandVfxSurface<Config extends VfxSurfaceConfig>({
       </p>
     </div>
   );
+}
+
+export interface BandVfxComponentOptions<
+  Config extends VfxSurfaceConfig,
+  ConfigInput extends object,
+> {
+  readonly createRenderer: (canvas: HTMLCanvasElement) => BandVfxRendererHandle<Config>;
+  readonly defaultAriaLabel: string;
+  readonly effectId: Config["mode"];
+  readonly fallback: (config: Config) => ReactNode;
+  readonly forcedColorConfig: (config: Config, darkScheme: boolean) => Config;
+  readonly resolveConfig: (input?: ConfigInput) => Config;
+  readonly stateAttribute: `data-${string}-state`;
+}
+
+export function createBandVfxComponent<Config extends VfxSurfaceConfig, ConfigInput extends object>(
+  options: BandVfxComponentOptions<Config, ConfigInput>,
+) {
+  function BandVfxComponent({
+    ariaLabel = options.defaultAriaLabel,
+    config: configInput,
+    ...props
+  }: Omit<
+    BandVfxSurfaceProps<Config>,
+    | "ariaLabel"
+    | "config"
+    | "createRenderer"
+    | "effectId"
+    | "fallback"
+    | "forcedColorConfig"
+    | "stateAttribute"
+  > & {
+    readonly ariaLabel?: string;
+    readonly config?: ConfigInput;
+  }) {
+    const config = useMemo(() => options.resolveConfig(configInput), [configInput]);
+    return (
+      <BandVfxSurface
+        {...props}
+        ariaLabel={ariaLabel}
+        config={config}
+        createRenderer={options.createRenderer}
+        effectId={options.effectId}
+        fallback={options.fallback}
+        forcedColorConfig={options.forcedColorConfig}
+        stateAttribute={options.stateAttribute}
+      />
+    );
+  }
+  return BandVfxComponent;
 }
 
 function useMediaQuery(query: string): boolean {

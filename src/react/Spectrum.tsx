@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { CSSProperties, HTMLAttributes } from "react";
+import { useCallback, useMemo } from "react";
+import type { HTMLAttributes } from "react";
 import { renderDomSpectrum } from "../renderers/domSpectrum";
 import { renderCanvasSpectrum } from "../renderers/canvasSpectrum";
 import { renderSvgSpectrum } from "../renderers/svgSpectrum";
-import { syncCanvasSize } from "../renderers/canvas2d";
 import { resolveSpectrumConfig } from "../spectrumConfig";
 import type { SpectrumConfigInput, SpectrumFrame } from "../types";
+import { CanvasSurface, type CanvasSurfaceDrawContext } from "./CanvasSurface";
 import { DomSurface } from "./DomSurface";
 import { SvgSurface } from "./SvgSurface";
 
@@ -25,42 +25,19 @@ export function Spectrum({
   style,
   ...containerProps
 }: SpectrumProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const resolvedConfig = useMemo(() => resolveSpectrumConfig(config, data), [config, data]);
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const bounds = canvas.parentElement?.getBoundingClientRect();
-    const cssWidth = bounds?.width || canvas.clientWidth || 300;
-    const cssHeight = bounds?.height || canvas.clientHeight || 150;
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
-    const size = syncCanvasSize(canvas, cssWidth, cssHeight, dpr);
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    renderCanvasSpectrum(
-      context,
-      data,
-      { width: size.cssWidth, height: size.cssHeight },
-      resolvedConfig,
-    );
-  }, [data, resolvedConfig]);
+  const draw = useCallback(
+    ({ context, size }: CanvasSurfaceDrawContext) => {
+      renderCanvasSpectrum(
+        context,
+        data,
+        { width: size.cssWidth, height: size.cssHeight },
+        resolvedConfig,
+      );
+    },
+    [data, resolvedConfig],
+  );
 
-  useEffect(() => {
-    draw();
-    const parent = canvasRef.current?.parentElement;
-    if (!parent || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(draw);
-    observer.observe(parent);
-    return () => observer.disconnect();
-  }, [draw]);
-
-  const containerStyle: CSSProperties = {
-    height,
-    minHeight: 1,
-    position: "relative",
-    width: "100%",
-    ...style,
-  };
   const binLabel = `${data.bins.length} ordered ${data.bins.length === 1 ? "bin" : "bins"}`;
   const svgLabel = `${ariaLabel}. ${binLabel}, ${data.sampleRate} Hz sample rate.`;
   const buildSvgScene = useCallback(
@@ -106,17 +83,17 @@ export function Spectrum({
       />
     );
   return (
-    <div {...containerProps} className={className} style={containerStyle}>
-      <canvas
-        ref={canvasRef}
-        aria-label={svgLabel}
-        data-spectrum-color-mode={resolvedConfig.colorMode}
-        data-spectrum-layout={resolvedConfig.layout}
-        data-spectrum-state={data.state}
-        role="img"
-      >
-        {ariaLabel}
-      </canvas>
-    </div>
+    <CanvasSurface
+      {...containerProps}
+      ariaLabel={ariaLabel}
+      canvasLabel={svgLabel}
+      className={className}
+      data-spectrum-color-mode={resolvedConfig.colorMode}
+      data-spectrum-layout={resolvedConfig.layout}
+      data-spectrum-state={data.state}
+      draw={draw}
+      height={height}
+      style={style}
+    />
   );
 }

@@ -1,17 +1,24 @@
 import type { BandEnergyFrame } from "../types";
 
-export type VfxEffectId =
-  | "equalizer-grid"
-  | "liquid-blobs"
-  | "neon-lines"
-  | "pulse-ring"
-  | "radial-spikes"
-  | "rounded-wobble-bars"
-  | "spectrum-bars"
-  | "starfield-burst"
-  | "tunnel-waves"
-  | "vortex-rings"
-  | "waveform-ribbon";
+export const VFX_EFFECT_IDS = Object.freeze([
+  "pulse-ring",
+  "neon-lines",
+  "equalizer-grid",
+  "liquid-blobs",
+  "waveform-ribbon",
+  "rounded-wobble-bars",
+  "spectrum-bars",
+  "starfield-burst",
+  "radial-spikes",
+  "tunnel-waves",
+  "vortex-rings",
+] as const);
+
+export type VfxEffectId = (typeof VFX_EFFECT_IDS)[number];
+
+export function isVfxEffectId(value: string): value is VfxEffectId {
+  return (VFX_EFFECT_IDS as readonly string[]).includes(value);
+}
 export type VfxMotion = "auto" | "full" | "reduced";
 export type VfxQuality = "balanced" | "high" | "low";
 

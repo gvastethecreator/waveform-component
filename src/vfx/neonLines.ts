@@ -1,11 +1,16 @@
 import type { BandEnergyFrame } from "../types";
 import {
-  VFX_CONTROL_CONTEXT,
-  type VfxColorControlDefinition,
-  type VfxNumericControlDefinition,
-  type VfxPreset,
-  type VfxSelectControlDefinition,
-  type VfxSurfaceConfig,
+  vfxColorControl as colorControl,
+  vfxMotionControl,
+  vfxNumberControl as numberControl,
+  vfxQualityControl,
+} from "./controlFactories";
+import type {
+  VfxColorControlDefinition,
+  VfxNumericControlDefinition,
+  VfxPreset,
+  VfxSelectControlDefinition,
+  VfxSurfaceConfig,
 } from "./schema";
 import {
   clampFinite,
@@ -175,8 +180,11 @@ export const NEON_LINES_CONTROL_DEFINITIONS: readonly NeonLinesControlDefinition
     "Peak-energy highlight blended independently into each trace.",
     DEFAULT_NEON_LINES_CONFIG.burstColor,
   ),
-  motionControl(DEFAULT_NEON_LINES_CONFIG.motion),
-  qualityControl(DEFAULT_NEON_LINES_CONFIG.quality),
+  vfxMotionControl(
+    DEFAULT_NEON_LINES_CONFIG.motion,
+    "Controls continuous flow while preserving a stable static phase.",
+  ),
+  vfxQualityControl(DEFAULT_NEON_LINES_CONFIG.quality),
 ]);
 
 export const NEON_LINES_PRESETS: readonly VfxPreset<NeonLinesConfig>[] = Object.freeze([
@@ -261,75 +269,6 @@ export function createNeonLinesUniformState(
 
 export function getNeonLinesPreset(id: NeonLinesPresetId): VfxPreset<NeonLinesConfig> {
   return NEON_LINES_PRESETS.find((candidate) => candidate.id === id) ?? NEON_LINES_PRESETS[0];
-}
-
-function numberControl<Id extends Extract<NeonLinesControlDefinition, { type: "number" }>["id"]>(
-  definition: Omit<VfxNumericControlDefinition<Id>, keyof typeof VFX_CONTROL_CONTEXT | "type">,
-): VfxNumericControlDefinition<Id> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    ...definition,
-    constraints: Object.freeze([...definition.constraints]),
-    type: "number",
-  });
-}
-
-function colorControl<Id extends "backgroundColor" | "burstColor" | "leftColor" | "rightColor">(
-  id: Id,
-  label: string,
-  description: string,
-  defaultValue: string,
-): VfxColorControlDefinition<Id> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "Must resolve to a CSS color; invalid values use the role default",
-    ]),
-    defaultValue,
-    description,
-    id,
-    label,
-    type: "color",
-    unit: "css-color",
-  });
-}
-
-function motionControl(
-  defaultValue: NeonLinesConfig["motion"],
-): VfxSelectControlDefinition<"motion", NeonLinesConfig["motion"]> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "auto follows prefers-reduced-motion",
-      "reduced draws one deterministic frame",
-    ]),
-    defaultValue,
-    description: "Controls continuous flow while preserving a stable static phase.",
-    id: "motion",
-    label: "Motion",
-    options: Object.freeze(["auto", "full", "reduced"] as const),
-    type: "select",
-    unit: "enum",
-  });
-}
-
-function qualityControl(
-  defaultValue: NeonLinesConfig["quality"],
-): VfxSelectControlDefinition<"quality", NeonLinesConfig["quality"]> {
-  return Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "DPR caps are low=1, balanced=1.5, high=2",
-      "The absolute pixel and dimension ceilings always apply",
-    ]),
-    defaultValue,
-    description: "Caps actual backing-buffer DPR and pixel allocation.",
-    id: "quality",
-    label: "GPU quality",
-    options: Object.freeze(["low", "balanced", "high"] as const),
-    type: "select",
-    unit: "enum",
-  });
 }
 
 function preset(

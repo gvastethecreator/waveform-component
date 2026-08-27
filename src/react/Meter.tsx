@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { CSSProperties, HTMLAttributes } from "react";
+import { useCallback, useMemo } from "react";
+import type { HTMLAttributes } from "react";
 import { resolveMeterConfig } from "../meterConfig";
 import { renderDomMeter } from "../renderers/domMeter";
 import { renderCanvasMeter } from "../renderers/canvasMeter";
 import { renderSvgMeter } from "../renderers/svgMeter";
-import { syncCanvasSize } from "../renderers/canvas2d";
 import type { MeterConfigInput, MeterFrame, MeterHistoryPoint } from "../types";
+import { CanvasSurface, type CanvasSurfaceDrawContext } from "./CanvasSurface";
 import { DomSurface } from "./DomSurface";
 import { SvgSurface } from "./SvgSurface";
 
@@ -27,43 +27,20 @@ export function Meter({
   style,
   ...containerProps
 }: MeterProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const resolvedConfig = useMemo(() => resolveMeterConfig(config, data), [config, data]);
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const bounds = canvas.parentElement?.getBoundingClientRect();
-    const cssWidth = bounds?.width || canvas.clientWidth || 300;
-    const cssHeight = bounds?.height || canvas.clientHeight || 150;
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
-    const size = syncCanvasSize(canvas, cssWidth, cssHeight, dpr);
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    renderCanvasMeter(
-      context,
-      data,
-      { width: size.cssWidth, height: size.cssHeight },
-      resolvedConfig,
-      history,
-    );
-  }, [data, history, resolvedConfig]);
+  const draw = useCallback(
+    ({ context, size }: CanvasSurfaceDrawContext) => {
+      renderCanvasMeter(
+        context,
+        data,
+        { width: size.cssWidth, height: size.cssHeight },
+        resolvedConfig,
+        history,
+      );
+    },
+    [data, history, resolvedConfig],
+  );
 
-  useEffect(() => {
-    draw();
-    const parent = canvasRef.current?.parentElement;
-    if (!parent || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(draw);
-    observer.observe(parent);
-    return () => observer.disconnect();
-  }, [draw]);
-
-  const containerStyle: CSSProperties = {
-    height,
-    minHeight: 1,
-    position: "relative",
-    width: "100%",
-    ...style,
-  };
   const label = meterAriaLabel(ariaLabel, data, resolvedConfig.measurement);
   const buildSvgScene = useCallback(
     (
@@ -110,19 +87,19 @@ export function Meter({
       />
     );
   return (
-    <div {...containerProps} className={className} style={containerStyle}>
-      <canvas
-        ref={canvasRef}
-        aria-label={label}
-        data-meter-layout={resolvedConfig.layout}
-        data-meter-measurement={resolvedConfig.measurement}
-        data-meter-mode={resolvedConfig.mode}
-        data-meter-state={data.state}
-        role="img"
-      >
-        {ariaLabel}
-      </canvas>
-    </div>
+    <CanvasSurface
+      {...containerProps}
+      ariaLabel={ariaLabel}
+      canvasLabel={label}
+      className={className}
+      data-meter-layout={resolvedConfig.layout}
+      data-meter-measurement={resolvedConfig.measurement}
+      data-meter-mode={resolvedConfig.mode}
+      data-meter-state={data.state}
+      draw={draw}
+      height={height}
+      style={style}
+    />
   );
 }
 

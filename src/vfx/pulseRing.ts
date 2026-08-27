@@ -1,12 +1,17 @@
 import type { BandEnergyFrame } from "../types";
 import {
-  VFX_CONTROL_CONTEXT,
-  type VfxColorControlDefinition,
-  type VfxMotion,
-  type VfxNumericControlDefinition,
-  type VfxQuality,
-  type VfxSelectControlDefinition,
-  type VfxSurfaceConfig,
+  vfxColorControl as colorControl,
+  vfxMotionControl,
+  vfxNumberControl as numberControl,
+  vfxQualityControl,
+} from "./controlFactories";
+import type {
+  VfxColorControlDefinition,
+  VfxMotion,
+  VfxNumericControlDefinition,
+  VfxQuality,
+  VfxSelectControlDefinition,
+  VfxSurfaceConfig,
 } from "./schema";
 import {
   clampFinite,
@@ -80,9 +85,8 @@ export const DEFAULT_PULSE_RING_CONFIG: PulseRingConfig = Object.freeze({
 });
 
 export const PULSE_RING_CONTROL_DEFINITIONS: readonly PulseRingControlDefinition[] = Object.freeze([
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze(["0.01 <= thickness <= 0.18"]),
+  numberControl({
+    constraints: ["0.01 <= thickness <= 0.18"],
     defaultValue: DEFAULT_PULSE_RING_CONFIG.thickness,
     description: "Visible core width as a fraction of the shorter stage dimension.",
     id: "thickness",
@@ -90,12 +94,10 @@ export const PULSE_RING_CONTROL_DEFINITIONS: readonly PulseRingControlDefinition
     maximum: 0.18,
     minimum: 0.01,
     step: 0.005,
-    type: "number",
     unit: "ratio",
   }),
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze(["0 disables the halo", "2 is the maximum halo gain"]),
+  numberControl({
+    constraints: ["0 disables the halo", "2 is the maximum halo gain"],
     defaultValue: DEFAULT_PULSE_RING_CONFIG.glowStrength,
     description: "Energy-scaled halo intensity around the ring core.",
     id: "glowStrength",
@@ -103,15 +105,10 @@ export const PULSE_RING_CONTROL_DEFINITIONS: readonly PulseRingControlDefinition
     maximum: 2,
     minimum: 0,
     step: 0.05,
-    type: "number",
     unit: "x",
   }),
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "Negative values reverse direction",
-      "Reduced motion freezes time",
-    ]),
+  numberControl({
+    constraints: ["Negative values reverse direction", "Reduced motion freezes time"],
     defaultValue: DEFAULT_PULSE_RING_CONFIG.rotationSpeed,
     description: "Angular sweep rate; negative values reverse direction.",
     id: "rotationSpeed",
@@ -119,12 +116,10 @@ export const PULSE_RING_CONTROL_DEFINITIONS: readonly PulseRingControlDefinition
     maximum: 1,
     minimum: -1,
     step: 0.01,
-    type: "number",
     unit: "rev/s",
   }),
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze(["Input energy is clamped to 0..1", "At most 16 bands are sampled"]),
+  numberControl({
+    constraints: ["Input energy is clamped to 0..1", "At most 16 bands are sampled"],
     defaultValue: DEFAULT_PULSE_RING_CONFIG.bandReactivity,
     description: "How strongly ordered band energy deforms and colors the ring.",
     id: "bandReactivity",
@@ -132,59 +127,43 @@ export const PULSE_RING_CONTROL_DEFINITIONS: readonly PulseRingControlDefinition
     maximum: 2,
     minimum: 0,
     step: 0.05,
-    type: "number",
     unit: "x",
   }),
-  ...(
-    [
-      ["backgroundColor", "Background color", "Opaque stage background color."],
-      ["primaryColor", "Primary color", "Core ring color."],
-      ["secondaryColor", "Secondary color", "Energy-blended ring color."],
-      ["tertiaryColor", "Tertiary color", "Outer glow color."],
-      ["sweepColor", "Sweep flash color", "Rotating peak highlight color."],
-    ] as const
-  ).map(([id, label, description]) =>
-    Object.freeze({
-      ...VFX_CONTROL_CONTEXT,
-      constraints: Object.freeze([
-        "Must resolve to a CSS color; invalid values use the role default",
-      ]),
-      defaultValue: DEFAULT_PULSE_RING_CONFIG[id],
-      description,
-      id,
-      label,
-      type: "color" as const,
-      unit: "css-color" as const,
-    }),
+  colorControl(
+    "backgroundColor",
+    "Background color",
+    "Opaque stage background color.",
+    DEFAULT_PULSE_RING_CONFIG.backgroundColor,
   ),
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "auto follows prefers-reduced-motion",
-      "reduced draws one deterministic frame",
-    ]),
-    defaultValue: DEFAULT_PULSE_RING_CONFIG.motion,
-    description: "Controls continuous animation while preserving a deterministic static frame.",
-    id: "motion",
-    label: "Motion",
-    options: Object.freeze(["auto", "full", "reduced"] as const),
-    type: "select",
-    unit: "enum",
-  }),
-  Object.freeze({
-    ...VFX_CONTROL_CONTEXT,
-    constraints: Object.freeze([
-      "DPR caps are low=1, balanced=1.5, high=2",
-      "The absolute pixel and dimension ceilings always apply",
-    ]),
-    defaultValue: DEFAULT_PULSE_RING_CONFIG.quality,
-    description: "Caps actual backing-buffer DPR and pixel allocation.",
-    id: "quality",
-    label: "GPU quality",
-    options: Object.freeze(["low", "balanced", "high"] as const),
-    type: "select",
-    unit: "enum",
-  }),
+  colorControl(
+    "primaryColor",
+    "Primary color",
+    "Core ring color.",
+    DEFAULT_PULSE_RING_CONFIG.primaryColor,
+  ),
+  colorControl(
+    "secondaryColor",
+    "Secondary color",
+    "Energy-blended ring color.",
+    DEFAULT_PULSE_RING_CONFIG.secondaryColor,
+  ),
+  colorControl(
+    "tertiaryColor",
+    "Tertiary color",
+    "Outer glow color.",
+    DEFAULT_PULSE_RING_CONFIG.tertiaryColor,
+  ),
+  colorControl(
+    "sweepColor",
+    "Sweep flash color",
+    "Rotating peak highlight color.",
+    DEFAULT_PULSE_RING_CONFIG.sweepColor,
+  ),
+  vfxMotionControl(
+    DEFAULT_PULSE_RING_CONFIG.motion,
+    "Controls continuous animation while preserving a deterministic static frame.",
+  ),
+  vfxQualityControl(DEFAULT_PULSE_RING_CONFIG.quality),
 ]);
 
 export function resolvePulseRingConfig(input: PulseRingConfigInput = {}): PulseRingConfig {

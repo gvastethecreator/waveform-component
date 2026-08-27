@@ -114,7 +114,10 @@ export function createMediaStreamWaveformSource(
     ownership,
     connect(context) {
       const tracks = stream.getAudioTracks();
-      const update = () => context.setState(streamState(tracks));
+      const update = () => {
+        context.publish(createStaticWaveformFrame([], { sampleRate: 48_000 }));
+        context.setState(streamState(tracks));
+      };
       for (const track of tracks) {
         track.addEventListener("ended", update);
         track.addEventListener("mute", update);
@@ -142,6 +145,7 @@ export function createAudioNodeWaveformSource(
     kind: "audio-node",
     ownership: "borrowed",
     connect(context) {
+      context.publish(createStaticWaveformFrame([], { sampleRate: 48_000 }));
       context.setState("ready");
     },
   };

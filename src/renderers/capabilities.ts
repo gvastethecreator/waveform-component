@@ -8,20 +8,10 @@ import type {
   SpectrumLayout,
   WaveformChannelLayout,
 } from "../types";
+import { isVfxEffectId, VFX_EFFECT_IDS, type VfxEffectId } from "../vfx/schema";
 
 export type CoreRendererMode = "envelope" | "meter" | "spectrum" | "stepped-meter" | "waveform";
-export type VfxRendererMode =
-  | "equalizer-grid"
-  | "liquid-blobs"
-  | "neon-lines"
-  | "pulse-ring"
-  | "radial-spikes"
-  | "rounded-wobble-bars"
-  | "spectrum-bars"
-  | "starfield-burst"
-  | "tunnel-waves"
-  | "vortex-rings"
-  | "waveform-ribbon";
+export type VfxRendererMode = VfxEffectId;
 export type RendererMode = CoreRendererMode | VfxRendererMode;
 
 export interface RendererLimits {
@@ -41,7 +31,7 @@ export interface RendererCapabilities {
   readonly layouts: readonly (SpectrumLayout | WaveformChannelLayout)[];
   readonly limits: RendererLimits;
   readonly modes: readonly RendererMode[];
-  readonly semanticOverlays: "shared-dom";
+  readonly semanticOverlays: "host-dom" | "none" | "shared-dom";
   readonly spectrumGeometries: readonly SpectrumGeometry[];
   readonly supportsDenseRealtime: boolean;
   readonly supportsVfx: boolean;
@@ -161,20 +151,8 @@ export const WEBGL2_RENDERER_CAPABILITIES: RendererCapabilities = Object.freeze(
     maximumSpectrumPoints: 0,
     maximumTimeDomainColumns: 0,
   }),
-  modes: Object.freeze([
-    "pulse-ring",
-    "neon-lines",
-    "equalizer-grid",
-    "liquid-blobs",
-    "waveform-ribbon",
-    "rounded-wobble-bars",
-    "spectrum-bars",
-    "starfield-burst",
-    "radial-spikes",
-    "tunnel-waves",
-    "vortex-rings",
-  ] as const),
-  semanticOverlays: "shared-dom",
+  modes: VFX_EFFECT_IDS,
+  semanticOverlays: "none",
   spectrumGeometries: Object.freeze([]),
   supportsDenseRealtime: true,
   supportsVfx: true,
@@ -206,7 +184,11 @@ export function getRendererSupport(
     reasons.push(`${capabilities.label} does not support ${query.mode} mode.`);
   if (query.frameKind !== expectedKind)
     reasons.push(`${query.mode} mode requires a ${expectedKind} frame, not ${query.frameKind}.`);
-  if ((query.channelCount ?? 0) > capabilities.limits.maximumChannels)
+  if (
+    capabilities.modes.includes(query.mode) &&
+    expectedKind !== "bands" &&
+    (query.channelCount ?? 0) > capabilities.limits.maximumChannels
+  )
     reasons.push(
       `${capabilities.label} supports at most ${capabilities.limits.maximumChannels} channels; received ${query.channelCount}.`,
     );
@@ -254,21 +236,19 @@ export function getRendererSupport(
   });
 }
 
+export function getVfxControlAvailability(renderer: BuiltinRendererId): {
+  readonly enabled: boolean;
+  readonly reason?: string;
+} {
+  if (renderer === "webgl2") return { enabled: true };
+  return {
+    enabled: false,
+    reason: "Requires the WebGL2 rendering engine.",
+  };
+}
+
 function frameKindForMode(mode: RendererMode): AnalysisFrame["kind"] {
-  if (
-    mode === "pulse-ring" ||
-    mode === "neon-lines" ||
-    mode === "equalizer-grid" ||
-    mode === "liquid-blobs" ||
-    mode === "waveform-ribbon" ||
-    mode === "rounded-wobble-bars" ||
-    mode === "spectrum-bars" ||
-    mode === "starfield-burst" ||
-    mode === "radial-spikes" ||
-    mode === "tunnel-waves" ||
-    mode === "vortex-rings"
-  )
-    return "bands";
+  if (isVfxEffectId(mode)) return "bands";
   if (mode === "stepped-meter") return "meter";
   return mode;
 }
