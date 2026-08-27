@@ -12,6 +12,17 @@ export default defineConfig({
   },
   build: {
     outDir: "dist-playground",
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react-runtime", test: /\/node_modules\/(?:react|react-dom)\// },
+            { name: "tabler-icons", test: /\/node_modules\/@tabler\/icons-react\// },
+            { name: "signal-engine", test: /\/src\// },
+          ],
+        },
+      },
+    },
   },
   server: {
     host: "localhost",
