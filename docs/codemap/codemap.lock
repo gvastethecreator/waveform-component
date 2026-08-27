@@ -1,90 +1,89 @@
 {
-  "current_commit": "b90a990332184d545d878932d06cea515d6287f2",
+  "source_commit": "12ef8d706af534d66fca4599f0c0967148033174",
   "working_tree_dirty": true,
-  "generated_at": "2026-08-12T09:35:18.5704513Z",
+  "generated_at": "2026-08-27T05:28:22Z",
   "scanned_scope": [
     "."
   ],
   "excluded_directories": [
+    ".agents",
     ".cache",
     ".git",
     ".hg",
     ".next",
     ".nuxt",
-    ".scratch",
+    ".obsidian",
     ".svn",
     ".turbo",
     ".venv",
+    ".vscode",
     "__pycache__",
     "build",
     "coverage",
     "dist",
-    "dist-playground",
     "docs/codemap",
     "generated",
     "node_modules",
     "out",
-    "playwright-report",
     "target",
-    "test-results",
     "vendor",
     "venv"
   ],
-  "fingerprint_algorithm": "sha256-path-content-v1",
+  "fingerprint_algorithm": "sha256-path-content-v2",
   "modules": [
     {
       "id": ".",
       "path": ".",
-      "file_count": 13,
-      "fingerprint": "afc26397ab80657753da071f5d4ce36276b8928e047679bb6e5f11189399df05"
+      "file_count": 15,
+      "fingerprint": "0aee75172a5b27d7116ed95b41d302a15667c1226651897012730d1bad310aca"
     },
     {
       "id": "docs",
       "path": "docs",
-      "file_count": 7,
-      "fingerprint": "d61305b421ff2f32e8257af0afbf39ada537396f15fa4b4ceaa59a6a1d5916ce"
+      "file_count": 10,
+      "fingerprint": "9431cfe93eca42cb1a19a850e9736c300c854f8d37479fdcad204fef86fd1219"
     },
     {
       "id": "e2e",
       "path": "e2e",
       "file_count": 1,
-      "fingerprint": "5d110a90f687d0030ccc3f81e6331b9b2453a3c8c6c112b5306e3497d82e3e02"
+      "fingerprint": "3ea74e45ee3deca2289b6c173fcec91b361c00b8b69d58936ef06d5905b04e4f"
     },
     {
       "id": "fixtures",
       "path": "fixtures",
       "file_count": 3,
-      "fingerprint": "adf088936a6259c4d5740363f06cf6a2c646181de5cc389b0240dd1130ccd145"
+      "fingerprint": "5b611bfe0b8130872d5ed267d6e664afc7c842bd536738ca7ee4c22e979677ef"
     },
     {
       "id": "logs",
       "path": "logs",
       "file_count": 1,
-      "fingerprint": "ca529b17df8b65dae6995867d41e104507c5c3ca157c97969ee8239763ca9b70"
+      "fingerprint": "036bd84be7a12813977a81f6a1ff6f741dac578aea74f6100965b4accd4a891c"
     },
     {
       "id": "playground",
       "path": "playground",
       "file_count": 4,
-      "fingerprint": "9f51c17f08f9d88991f6abde70a2925bd41631293fbef24fef807755cd21609a"
+      "fingerprint": "bdce9c4af360156e82734d6bf2dccd27880c948e0ebd2acd4bd8c03333a752cf"
     },
     {
       "id": "public",
       "path": "public",
       "file_count": 1,
-      "fingerprint": "9b19ada9c8e359fb0391176490a063a46d936b1e07a53f81bd64adaf0f1b07dd"
+      "fingerprint": "59af1b44e2daa6df507e6606fecab5de4e12e2e1345ab4dc9a57d712f35ad1b8"
     },
     {
       "id": "scripts",
       "path": "scripts",
       "file_count": 2,
-      "fingerprint": "ef9f05b68272b88f3f0468235c576177acf055d75512add968a63ca6e319ab0b"
+      "fingerprint": "d4ba9e32083ef7a1b4b29d368f903fe8cc8dea65165917abf6cf72e00b1cf8b6"
     },
     {
       "id": "src",
       "path": "src",
       "file_count": 165,
-      "fingerprint": "7eebffeaff66fc1761fdb43a74824f77e83d82bf0fcd048867572793d67a3f07"
+      "fingerprint": "dd3489526c59ab06fd44bbccec687d3a0b6fe4e39f39d2e30338c4cd7d4e3469"
     }
   ]
 }

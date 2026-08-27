@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-12T09:35:18.5704513Z",
-  "generated_from_commit": "b90a990332184d545d878932d06cea515d6287f2",
+  "generated_at": "2026-08-27T05:28:22Z",
+  "generated_from_commit": "12ef8d706af534d66fca4599f0c0967148033174",
   "scope": [
     "."
   ],
@@ -8,16 +8,83 @@
     {
       "id": "external-dependencies",
       "path": "fixtures/external-consumer/src/app.tsx",
-      "role": "Represents external packages referenced by tracked source files.",
       "type": "external",
       "boundary": "External",
       "entrypoints": [
         "fixtures/external-consumer/src/app.tsx:waveform-component"
       ],
       "tests": [],
-      "constraints": [
-        "Only dependencies with literal tracked-source references appear here."
+      "callers": [
+        {
+          "id": "fixtures",
+          "type": "imports"
+        },
+        {
+          "id": "other-modules",
+          "type": "imports"
+        },
+        {
+          "id": "playground",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-capabilities",
+          "type": "imports"
+        },
+        {
+          "id": "src-color",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-overlays",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        },
+        {
+          "id": "vite-config",
+          "type": "imports"
+        },
+        {
+          "id": "vite-lib-config",
+          "type": "imports"
+        }
       ],
+      "callees": [],
       "evidence": {
         "status": "verified",
         "locations": [
@@ -31,15 +98,18 @@
     {
       "id": "fixtures",
       "path": "fixtures",
-      "role": "Owns the tracked files for the fixtures module.",
       "type": "module",
       "boundary": "Fixtures",
       "entrypoints": [
         "fixtures/external-consumer/src/app.tsx:ExternalConsumerExample"
       ],
       "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -52,40 +122,20 @@
       }
     },
     {
-      "id": "index",
-      "path": "index.html",
-      "role": "Owns the tracked files for the index module.",
-      "type": "module",
-      "boundary": "Index",
-      "entrypoints": [
-        "index.html:Signal Workbench"
-      ],
-      "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
-      ],
-      "evidence": {
-        "status": "verified",
-        "locations": [
-          {
-            "path": "index.html",
-            "symbol": "Signal Workbench"
-          }
-        ]
-      }
-    },
-    {
       "id": "other-modules",
       "path": "playwright.config.ts",
-      "role": "Owns the tracked files for the other-modules module.",
       "type": "module",
       "boundary": "Other Modules",
       "entrypoints": [
         "playwright.config.ts:port"
       ],
       "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -100,7 +150,6 @@
     {
       "id": "playground",
       "path": "playground",
-      "role": "Owns the tracked files for the playground module.",
       "type": "module",
       "boundary": "Playground",
       "entrypoints": [
@@ -109,8 +158,12 @@
       "tests": [
         "playground/App.test.tsx"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -124,23 +177,56 @@
     },
     {
       "id": "repository",
-      "path": "README.md",
-      "role": "Owns the tracked files for the repository module.",
+      "path": "package.json",
       "type": "module",
       "boundary": "Repository",
       "entrypoints": [
-        "README.md:waveform-component"
+        "package.json:{"
       ],
       "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [],
+      "callees": [
+        {
+          "id": "scripts",
+          "type": "calls"
+        },
+        {
+          "id": "vite-lib-config",
+          "type": "calls"
+        }
       ],
       "evidence": {
         "status": "verified",
         "locations": [
           {
-            "path": "README.md",
-            "symbol": "waveform-component"
+            "path": "package.json",
+            "symbol": "{"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scripts",
+      "path": "scripts",
+      "type": "service",
+      "boundary": "Scripts",
+      "entrypoints": [
+        "scripts/clean-consumer.ts:repositoryRoot"
+      ],
+      "tests": [],
+      "callers": [
+        {
+          "id": "repository",
+          "type": "calls"
+        }
+      ],
+      "callees": [],
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "scripts/clean-consumer.ts",
+            "symbol": "repositoryRoot"
           }
         ]
       }
@@ -148,7 +234,6 @@
     {
       "id": "src",
       "path": "src",
-      "role": "Owns the tracked files for the src module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -161,8 +246,101 @@
         "src/core/waveformGeometry.test.ts",
         "src/live/MicrophoneSource.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-capabilities",
+          "type": "imports"
+        },
+        {
+          "id": "src-color",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-overlays",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-capabilities",
+          "type": "imports"
+        },
+        {
+          "id": "src-color",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-overlays",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -177,7 +355,6 @@
     {
       "id": "src-analysis",
       "path": "src/analysis",
-      "role": "Owns the tracked files for the src / analysis module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -190,8 +367,41 @@
         "src/analysis/meterDynamics.test.ts",
         "src/analysis/spectrum.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -206,7 +416,6 @@
     {
       "id": "src-capabilities",
       "path": "src/capabilities",
-      "role": "Owns the tracked files for the src / capabilities module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -216,8 +425,21 @@
         "src/capabilities/meterControls.test.ts",
         "src/capabilities/spectrumControls.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -232,7 +454,6 @@
     {
       "id": "src-color",
       "path": "src/color",
-      "role": "Owns the tracked files for the src / color module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -241,8 +462,25 @@
       "tests": [
         "src/color/spectrumColor.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -257,7 +495,6 @@
     {
       "id": "src-core",
       "path": "src/core",
-      "role": "Owns the tracked files for the src / core module.",
       "type": "service",
       "boundary": "Src",
       "entrypoints": [
@@ -270,8 +507,49 @@
         "src/core/staticFrame.test.ts",
         "src/core/waveformGeometry.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -286,7 +564,6 @@
     {
       "id": "src-live",
       "path": "src/live",
-      "role": "Owns the tracked files for the src / live module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -295,8 +572,33 @@
       "tests": [
         "src/live/MicrophoneSource.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -311,7 +613,6 @@
     {
       "id": "src-overlays",
       "path": "src/overlays",
-      "role": "Owns the tracked files for the src / overlays module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -320,8 +621,25 @@
       "tests": [
         "src/overlays/coordinates.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -336,7 +654,6 @@
     {
       "id": "src-react",
       "path": "src/react",
-      "role": "Owns the tracked files for the src / react module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -349,8 +666,53 @@
         "src/react/NeonGrid.test.tsx",
         "src/react/OrganicParticle.test.tsx"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-overlays",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -365,7 +727,6 @@
     {
       "id": "src-recorded",
       "path": "src/recorded",
-      "role": "Owns the tracked files for the src / recorded module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -375,8 +736,33 @@
         "src/react/RecordedWaveformPlayer.test.tsx",
         "src/recorded/RecordedAudioSource.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -391,7 +777,6 @@
     {
       "id": "src-renderers",
       "path": "src/renderers",
-      "role": "Owns the tracked files for the src / renderers module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -404,8 +789,41 @@
         "src/renderers/capabilities.test.ts",
         "src/renderers/dom.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-color",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -420,7 +838,6 @@
     {
       "id": "src-session",
       "path": "src/session",
-      "role": "Owns the tracked files for the src / session module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -433,8 +850,37 @@
         "src/recorded/RecordedAudioSource.test.ts",
         "src/session/WaveformSession.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-live",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-recorded",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-core",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -449,7 +895,6 @@
     {
       "id": "src-vfx",
       "path": "src/vfx",
-      "role": "Owns the tracked files for the src / vfx module.",
       "type": "module",
       "boundary": "Src",
       "entrypoints": [
@@ -462,8 +907,33 @@
         "src/vfx/pulseRing.test.ts",
         "src/vfx/radialSpatial.test.ts"
       ],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        },
+        {
+          "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -478,15 +948,18 @@
     {
       "id": "vite-config",
       "path": "vite.config.ts",
-      "role": "Owns the tracked files for the vite.config module.",
       "type": "module",
       "boundary": "Vite.Config",
       "entrypoints": [
         "vite.config.ts:import tailwindcss from \"@tailwindcss/vite\";"
       ],
       "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -501,15 +974,23 @@
     {
       "id": "vite-lib-config",
       "path": "vite.lib.config.ts",
-      "role": "Owns the tracked files for the vite.lib.config module.",
       "type": "module",
       "boundary": "Vite.Lib.Config",
       "entrypoints": [
         "vite.lib.config.ts:import react from \"@vitejs/plugin-react\";"
       ],
       "tests": [],
-      "constraints": [
-        "This baseline uses tracked source and explicit dependency references only."
+      "callers": [
+        {
+          "id": "repository",
+          "type": "calls"
+        }
+      ],
+      "callees": [
+        {
+          "id": "external-dependencies",
+          "type": "imports"
+        }
       ],
       "evidence": {
         "status": "verified",
@@ -533,20 +1014,6 @@
           {
             "path": "fixtures/external-consumer/src/app.tsx",
             "symbol": "waveform-component"
-          }
-        ]
-      }
-    },
-    {
-      "from": "index",
-      "to": "playground",
-      "type": "imports",
-      "evidence": {
-        "status": "verified",
-        "locations": [
-          {
-            "path": "index.html",
-            "symbol": "/playground/main.tsx"
           }
         ]
       }
@@ -591,33 +1058,13 @@
           {
             "path": "playground/App.test.tsx",
             "symbol": "vitest"
-          },
-          {
-            "path": "playground/App.tsx",
-            "symbol": "@tabler/icons-react"
-          },
-          {
-            "path": "playground/App.tsx",
-            "symbol": "react"
-          },
-          {
-            "path": "playground/App.tsx",
-            "symbol": "waveform-component"
-          },
-          {
-            "path": "playground/main.tsx",
-            "symbol": "react"
-          },
-          {
-            "path": "playground/main.tsx",
-            "symbol": "react-dom/client"
           }
         ]
       }
     },
     {
       "from": "repository",
-      "to": "other-modules",
+      "to": "scripts",
       "type": "calls",
       "evidence": {
         "status": "verified",
@@ -687,26 +1134,6 @@
           {
             "path": "src/index.ts",
             "symbol": "./analysis/bands"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./analysis/meterDynamics"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./analysis/spectrum"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./analysis/spectrumDynamics"
-          },
-          {
-            "path": "src/meterConfig.test.ts",
-            "symbol": "./analysis/meter"
-          },
-          {
-            "path": "src/spectrumConfig.test.ts",
-            "symbol": "./analysis/spectrum"
           }
         ]
       }
@@ -761,14 +1188,6 @@
           {
             "path": "src/index.ts",
             "symbol": "./core/meterGeometry"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./core/spectrumGeometry"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./core/waveformPeaks"
           }
         ]
       }
@@ -819,26 +1238,6 @@
           {
             "path": "src/index.ts",
             "symbol": "./react/Spectrum"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./react/Meter"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./react/PulseRing"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./react/NeonLines"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./react/EqualizerGrid"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./react/WaveformRibbon"
           }
         ]
       }
@@ -875,26 +1274,6 @@
           {
             "path": "src/index.ts",
             "symbol": "./renderers/canvasSpectrum"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./renderers/capabilities"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./renderers/domMeter"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./renderers/domSpectrum"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./renderers/dom"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./renderers/domTypes"
           }
         ]
       }
@@ -939,26 +1318,6 @@
           {
             "path": "src/index.ts",
             "symbol": "./vfx/equalizerGrid"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./vfx/waveformRibbon"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./vfx/roundedWobbleBars"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./vfx/spectrumBarsVfx"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./vfx/radialSpikes"
-          },
-          {
-            "path": "src/index.ts",
-            "symbol": "./vfx/liquidBlobs"
           }
         ]
       }
@@ -980,18 +1339,6 @@
           },
           {
             "path": "src/analysis/meter.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/analysis/meterDynamics.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/analysis/spectrum.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/analysis/spectrumDynamics.test.ts",
             "symbol": "vitest"
           }
         ]
@@ -1015,26 +1362,6 @@
           {
             "path": "src/analysis/channels.ts",
             "symbol": "../config"
-          },
-          {
-            "path": "src/analysis/channels.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/analysis/meter.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/analysis/meterDynamics.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/analysis/spectrum.ts",
-            "symbol": "../spectrumConfig"
-          },
-          {
-            "path": "src/analysis/spectrum.ts",
-            "symbol": "../types"
           }
         ]
       }
@@ -1143,14 +1470,6 @@
           {
             "path": "src/core/staticFrame.test.ts",
             "symbol": "vitest"
-          },
-          {
-            "path": "src/core/waveformGeometry.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/core/waveformPeaks.test.ts",
-            "symbol": "vitest"
           }
         ]
       }
@@ -1173,26 +1492,6 @@
           {
             "path": "src/core/spectrumGeometry.ts",
             "symbol": "../spectrumConfig"
-          },
-          {
-            "path": "src/core/spectrumGeometry.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/core/staticFrame.test.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/core/staticFrame.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/core/waveformGeometry.test.ts",
-            "symbol": "../config"
-          },
-          {
-            "path": "src/core/waveformGeometry.ts",
-            "symbol": "../config"
           }
         ]
       }
@@ -1215,10 +1514,6 @@
           {
             "path": "src/core/spectrumGeometry.ts",
             "symbol": "../analysis/spectrum"
-          },
-          {
-            "path": "src/core/waveformGeometry.ts",
-            "symbol": "../analysis/channels"
           }
         ]
       }
@@ -1337,26 +1632,6 @@
           {
             "path": "src/react/DomRenderer.test.tsx",
             "symbol": "react-dom/server"
-          },
-          {
-            "path": "src/react/DomRenderer.test.tsx",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/react/DomSurface.tsx",
-            "symbol": "react"
-          },
-          {
-            "path": "src/react/Envelope.test.tsx",
-            "symbol": "@testing-library/react"
-          },
-          {
-            "path": "src/react/Envelope.test.tsx",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/react/Envelope.tsx",
-            "symbol": "react"
           }
         ]
       }
@@ -1378,26 +1653,6 @@
           },
           {
             "path": "src/react/Envelope.tsx",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/react/EqualizerGrid.tsx",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/react/LiquidBlobs.tsx",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/react/Meter.tsx",
-            "symbol": "../meterConfig"
-          },
-          {
-            "path": "src/react/Meter.tsx",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/react/NeonGrid.test.tsx",
             "symbol": "../types"
           }
         ]
@@ -1421,18 +1676,6 @@
           {
             "path": "src/react/Meter.test.tsx",
             "symbol": "../analysis/meter"
-          },
-          {
-            "path": "src/react/Spectrum.test.tsx",
-            "symbol": "../analysis/spectrum"
-          },
-          {
-            "path": "src/react/SvgRenderer.test.tsx",
-            "symbol": "../analysis/meter"
-          },
-          {
-            "path": "src/react/SvgRenderer.test.tsx",
-            "symbol": "../analysis/spectrum"
           }
         ]
       }
@@ -1454,18 +1697,6 @@
           },
           {
             "path": "src/react/SessionWaveform.test.tsx",
-            "symbol": "../core/staticFrame"
-          },
-          {
-            "path": "src/react/SessionWaveform.tsx",
-            "symbol": "../core/staticFrame"
-          },
-          {
-            "path": "src/react/SvgRenderer.test.tsx",
-            "symbol": "../core/staticFrame"
-          },
-          {
-            "path": "src/react/Waveform.tsx",
             "symbol": "../core/staticFrame"
           }
         ]
@@ -1535,26 +1766,6 @@
           {
             "path": "src/react/DomSurface.tsx",
             "symbol": "../renderers/domHelpers"
-          },
-          {
-            "path": "src/react/DomSurface.tsx",
-            "symbol": "../renderers/domTypes"
-          },
-          {
-            "path": "src/react/EqualizerGrid.tsx",
-            "symbol": "../renderers/webgl2BandVfx"
-          },
-          {
-            "path": "src/react/EqualizerGrid.tsx",
-            "symbol": "../renderers/webgl2EqualizerGrid"
-          },
-          {
-            "path": "src/react/LiquidBlobs.tsx",
-            "symbol": "../renderers/webgl2BandVfx"
-          },
-          {
-            "path": "src/react/LiquidBlobs.tsx",
-            "symbol": "../renderers/webgl2LiquidBlobs"
           }
         ]
       }
@@ -1577,14 +1788,6 @@
           {
             "path": "src/react/SessionWaveform.test.tsx",
             "symbol": "../session/WaveformSession"
-          },
-          {
-            "path": "src/react/SessionWaveform.test.tsx",
-            "symbol": "../session/sources"
-          },
-          {
-            "path": "src/react/SessionWaveform.tsx",
-            "symbol": "../session/types"
           }
         ]
       }
@@ -1607,26 +1810,6 @@
           {
             "path": "src/react/LiquidBlobs.tsx",
             "symbol": "../vfx/liquidBlobs"
-          },
-          {
-            "path": "src/react/NeonLines.tsx",
-            "symbol": "../vfx/neonLines"
-          },
-          {
-            "path": "src/react/PulseRing.tsx",
-            "symbol": "../vfx/pulseRing"
-          },
-          {
-            "path": "src/react/RadialSpikes.tsx",
-            "symbol": "../vfx/radialSpikes"
-          },
-          {
-            "path": "src/react/RoundedWobbleBars.tsx",
-            "symbol": "../vfx/roundedWobbleBars"
-          },
-          {
-            "path": "src/react/SpectrumBarsVfx.tsx",
-            "symbol": "../vfx/spectrumBarsVfx"
           }
         ]
       }
@@ -1717,26 +1900,6 @@
           {
             "path": "src/renderers/canvasSpectrum.test.ts",
             "symbol": "vitest"
-          },
-          {
-            "path": "src/renderers/capabilities.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/renderers/dom.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/renderers/domHelpers.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/renderers/domMeter.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/renderers/domSpectrum.test.ts",
-            "symbol": "vitest"
           }
         ]
       }
@@ -1759,26 +1922,6 @@
           {
             "path": "src/renderers/canvasMeter.ts",
             "symbol": "../meterConfig"
-          },
-          {
-            "path": "src/renderers/canvasMeter.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/renderers/canvasSpectrum.ts",
-            "symbol": "../spectrumConfig"
-          },
-          {
-            "path": "src/renderers/canvasSpectrum.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/renderers/capabilities.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/renderers/dom.ts",
-            "symbol": "../types"
           }
         ]
       }
@@ -1801,26 +1944,6 @@
           {
             "path": "src/renderers/dom.test.ts",
             "symbol": "../analysis/meter"
-          },
-          {
-            "path": "src/renderers/dom.test.ts",
-            "symbol": "../analysis/spectrum"
-          },
-          {
-            "path": "src/renderers/domMeter.test.ts",
-            "symbol": "../analysis/meter"
-          },
-          {
-            "path": "src/renderers/domSpectrum.test.ts",
-            "symbol": "../analysis/spectrum"
-          },
-          {
-            "path": "src/renderers/svg.test.ts",
-            "symbol": "../analysis/meter"
-          },
-          {
-            "path": "src/renderers/svg.test.ts",
-            "symbol": "../analysis/spectrum"
           }
         ]
       }
@@ -1842,10 +1965,6 @@
           },
           {
             "path": "src/renderers/domSpectrum.ts",
-            "symbol": "../color/spectrumColor"
-          },
-          {
-            "path": "src/renderers/svgSpectrum.ts",
             "symbol": "../color/spectrumColor"
           }
         ]
@@ -1869,26 +1988,6 @@
           {
             "path": "src/renderers/canvasMeter.ts",
             "symbol": "../core/meterGeometry"
-          },
-          {
-            "path": "src/renderers/canvasSpectrum.ts",
-            "symbol": "../core/spectrumGeometry"
-          },
-          {
-            "path": "src/renderers/dom.test.ts",
-            "symbol": "../core/staticFrame"
-          },
-          {
-            "path": "src/renderers/domMeter.ts",
-            "symbol": "../core/meterGeometry"
-          },
-          {
-            "path": "src/renderers/domSpectrum.ts",
-            "symbol": "../core/spectrumGeometry"
-          },
-          {
-            "path": "src/renderers/svg.test.ts",
-            "symbol": "../core/staticFrame"
           }
         ]
       }
@@ -1911,26 +2010,6 @@
           {
             "path": "src/renderers/webgl2EqualizerGrid.ts",
             "symbol": "../vfx/equalizerGrid"
-          },
-          {
-            "path": "src/renderers/webgl2LiquidBlobs.ts",
-            "symbol": "../vfx/liquidBlobs"
-          },
-          {
-            "path": "src/renderers/webgl2NeonLines.ts",
-            "symbol": "../vfx/neonLines"
-          },
-          {
-            "path": "src/renderers/webgl2OrganicParticle.test.ts",
-            "symbol": "../vfx/liquidBlobs"
-          },
-          {
-            "path": "src/renderers/webgl2OrganicParticle.test.ts",
-            "symbol": "../vfx/shared"
-          },
-          {
-            "path": "src/renderers/webgl2PulseRing.ts",
-            "symbol": "../vfx/pulseRing"
           }
         ]
       }
@@ -1971,14 +2050,6 @@
           {
             "path": "src/session/sources.test.ts",
             "symbol": "../types"
-          },
-          {
-            "path": "src/session/sources.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/session/types.ts",
-            "symbol": "../types"
           }
         ]
       }
@@ -2019,14 +2090,6 @@
           {
             "path": "src/vfx/pulseRing.test.ts",
             "symbol": "vitest"
-          },
-          {
-            "path": "src/vfx/radialSpatial.test.ts",
-            "symbol": "vitest"
-          },
-          {
-            "path": "src/vfx/ribbonBars.test.ts",
-            "symbol": "vitest"
           }
         ]
       }
@@ -2048,26 +2111,6 @@
           },
           {
             "path": "src/vfx/neonGrid.test.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/vfx/neonLines.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/vfx/organicParticle.test.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/vfx/pulseRing.test.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/vfx/pulseRing.ts",
-            "symbol": "../types"
-          },
-          {
-            "path": "src/vfx/radialSpatial.test.ts",
             "symbol": "../types"
           }
         ]
@@ -2128,66 +2171,5 @@
       }
     }
   ],
-  "flows": [
-    {
-      "trigger": "Tracked reference src/index.ts:./live/MicrophoneSource",
-      "steps": [
-        "src",
-        "src-live",
-        "src-session",
-        "src-core",
-        "src-analysis",
-        "external-dependencies"
-      ],
-      "outcome": "The verified dependency path reaches external-dependencies through 5 step(s)."
-    },
-    {
-      "trigger": "Tracked reference src/index.ts:./react/Waveform",
-      "steps": [
-        "src",
-        "src-react",
-        "src-live",
-        "src-core",
-        "src-analysis",
-        "external-dependencies"
-      ],
-      "outcome": "The verified dependency path reaches external-dependencies through 5 step(s)."
-    },
-    {
-      "trigger": "Tracked reference src/index.ts:./react/Waveform to external-dependencies",
-      "steps": [
-        "src",
-        "src-react",
-        "src-live",
-        "src-session",
-        "src-core",
-        "external-dependencies"
-      ],
-      "outcome": "The verified dependency path reaches external-dependencies through 5 step(s)."
-    },
-    {
-      "trigger": "Tracked reference src/index.ts:./react/Waveform to src-analysis",
-      "steps": [
-        "src",
-        "src-react",
-        "src-live",
-        "src-session",
-        "src-core",
-        "src-analysis"
-      ],
-      "outcome": "The verified dependency path reaches src-analysis through 5 step(s)."
-    },
-    {
-      "trigger": "Tracked reference src/index.ts:./react/Waveform to src-core",
-      "steps": [
-        "src",
-        "src-react",
-        "src-renderers",
-        "src-vfx",
-        "src-analysis",
-        "src-core"
-      ],
-      "outcome": "The verified dependency path reaches src-core through 5 step(s)."
-    }
-  ]
+  "flows": []
 }
