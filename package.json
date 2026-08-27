@@ -14,6 +14,22 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./session": {
+      "types": "./dist/entries/session.d.ts",
+      "import": "./dist/session.js"
+    },
+    "./analysis": {
+      "types": "./dist/entries/analysis.d.ts",
+      "import": "./dist/analysis.js"
+    },
+    "./vfx": {
+      "types": "./dist/entries/vfx.d.ts",
+      "import": "./dist/vfx.js"
+    },
+    "./react": {
+      "types": "./dist/entries/react.d.ts",
+      "import": "./dist/react.js"
     }
   },
   "scripts": {
@@ -22,6 +38,7 @@
     "build:lib": "vite build --config vite.lib.config.ts",
     "build:types": "tsc -p tsconfig.lib.json",
     "build:playground": "vite build",
+    "build:pages": "vite build --base=/waveform-component/",
     "build": "pnpm run clean && pnpm run build:lib && pnpm run build:types && pnpm run build:playground",
     "preview": "vite preview --outDir dist-playground --host localhost",
     "typecheck": "tsc --noEmit",
@@ -47,23 +64,23 @@
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.3",
-    "@types/node": "26.2.0",
+    "@testing-library/user-event": "^14.6.6",
+    "@types/node": "26.3.0",
     "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.0.5",
-    "@vitest/coverage-istanbul": "^4.1.10",
+    "@types/react-dom": "^19.2.5",
+    "@vitejs/plugin-react": "^6.1.0",
+    "@vitest/coverage-istanbul": "^4.1.11",
     "jsdom": "^30.0.1",
-    "oxfmt": "0.63.0",
-    "oxlint": "1.78.0",
+    "oxfmt": "0.65.0",
+    "oxlint": "1.80.0",
     "playwright": "1.62.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3",
     "tsx": "4.23.12",
     "typescript": "7.0.2",
-    "vite": "^8.2.1",
-    "vitest": "^4.1.10"
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
@@ -71,7 +88,7 @@
   },
   "engines": {
     "node": ">=22.0.0",
-    "pnpm": ">=11.20.0"
+    "pnpm": ">=11.21.0"
   },
-  "packageManager": "pnpm@11.20.0"
+  "packageManager": "pnpm@11.21.0"
 }
