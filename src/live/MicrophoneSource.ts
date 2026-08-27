@@ -36,6 +36,7 @@ export interface MicrophoneEnvironment {
   cancelFrame(handle: number): void;
   createAudioContext(): LiveAudioContext;
   getUserMedia(constraints: MediaStreamConstraints): Promise<MediaStream>;
+  isDocumentHidden?(): boolean;
   requestFrame(callback: FrameRequestCallback): number;
 }
 
@@ -201,6 +202,10 @@ class LiveStreamSource implements MicrophoneSource {
       }
       const draw = () => {
         if (disposed || terminal || context.signal.aborted || !analyser) return;
+        if (this.#environment.isDocumentHidden?.()) {
+          frameHandle = this.#environment.requestFrame(draw);
+          return;
+        }
         analyser.getFloatTimeDomainData(samples);
         let peak = 0;
         for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
@@ -245,6 +250,7 @@ function browserMicrophoneEnvironment(): MicrophoneEnvironment {
   return {
     cancelFrame: (handle) => cancelAnimationFrame(handle),
     createAudioContext: () => new AudioContext(),
+    isDocumentHidden: () => typeof document !== "undefined" && document.hidden,
     getUserMedia: (constraints) => {
       if (!navigator.mediaDevices?.getUserMedia)
         return Promise.reject(

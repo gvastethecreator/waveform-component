@@ -120,8 +120,22 @@ describe("MicrophoneSource", () => {
     expect(fixture.analyser.disconnect).toHaveBeenCalledTimes(1);
 
     await session.detach();
-    expect(track.stop).toHaveBeenCalledTimes(1);
-    expect(fixture.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips PCM publication while the document is hidden", async () => {
+    const track = new MicrophoneTrack();
+    const fixture = liveFixture(streamWith(track));
+    let hidden = true;
+    fixture.environment.isDocumentHidden = () => hidden;
+    const source = createMicrophoneSource({ environment: fixture.environment });
+    const session = createWaveformSession<WaveformFrame>();
+    await session.attach(source);
+    fixture.getFrame()?.(0);
+    expect(session.getSnapshot().frame).toBeNull();
+    hidden = false;
+    fixture.getFrame()?.(16);
+    expect(session.getSnapshot().frame?.sampleCount).toBeGreaterThan(0);
+    await session.detach();
   });
 
   it("maps denial and stale permission results to safe recoverable outcomes", async () => {

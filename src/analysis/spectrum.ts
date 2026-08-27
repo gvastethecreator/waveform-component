@@ -117,6 +117,8 @@ export function createSpectrumFrame(
   });
 }
 
+const WINDOW_COEFFICIENT_CACHE = new Map<string, Float64Array>();
+
 export function createWindowCoefficients(
   size: number,
   window: SpectrumWindow,
@@ -127,6 +129,9 @@ export function createWindowCoefficients(
       "INVALID_FFT_SIZE",
       "Window size must be an integer above one.",
     );
+  const cacheKey = `${size}:${window}:${powerOfSineExponent}`;
+  const cached = WINDOW_COEFFICIENT_CACHE.get(cacheKey);
+  if (cached) return cached;
   const coefficients = new Float64Array(size);
   const denominator = size - 1;
   for (let index = 0; index < size; index += 1) {
@@ -158,6 +163,7 @@ export function createWindowCoefficients(
         throw new SpectrumAnalysisError("INVALID_WINDOW", `Unsupported spectrum window: ${window}`);
     }
   }
+  WINDOW_COEFFICIENT_CACHE.set(cacheKey, coefficients);
   return coefficients;
 }
 
