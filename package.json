@@ -51,7 +51,7 @@
     "test:watch": "vitest src playground",
     "test:coverage": "vitest run src playground --coverage",
     "test:ssr-import": "node --input-type=module -e \"await import('./dist/index.js')\"",
-    "test:consumer": "tsx scripts/clean-consumer.ts && pnpm pack --out fixtures/external-consumer/waveform-component.tgz && pnpm --dir fixtures/external-consumer install --ignore-workspace --no-frozen-lockfile --ignore-scripts && pnpm run typecheck:consumer",
+    "test:consumer": "tsx scripts/clean-consumer.ts && pnpm pack --out fixtures/external-consumer/waveform-component.tgz && pnpm --dir fixtures/external-consumer install --ignore-workspace --lockfile-dir fixtures/external-consumer --no-frozen-lockfile --ignore-scripts --config.node-linker=hoisted && pnpm run typecheck:consumer",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "deps:check": "pnpm outdated",
@@ -88,7 +88,6 @@
   },
   "engines": {
     "node": ">=22.0.0",
-    "pnpm": ">=11.21.0"
-  },
-  "packageManager": "pnpm@11.21.0"
+    "pnpm": ">=12"
+  }
 }

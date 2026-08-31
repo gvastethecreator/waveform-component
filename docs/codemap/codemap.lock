@@ -1,7 +1,7 @@
 {
-  "source_commit": "12ef8d706af534d66fca4599f0c0967148033174",
+  "source_commit": "90ded6934efa3235be0615a0e7df1244508df9b9",
   "working_tree_dirty": true,
-  "generated_at": "2026-08-27T05:28:22Z",
+  "generated_at": "2026-08-31T20:20:18Z",
   "scanned_scope": [
     "."
   ],
@@ -34,14 +34,20 @@
     {
       "id": ".",
       "path": ".",
-      "file_count": 15,
-      "fingerprint": "0aee75172a5b27d7116ed95b41d302a15667c1226651897012730d1bad310aca"
+      "file_count": 18,
+      "fingerprint": "c80ebd5107117efc0194fc704642fa5ba601906be68aac6d8a503195693977e4"
+    },
+    {
+      "id": ".github",
+      "path": ".github",
+      "file_count": 3,
+      "fingerprint": "f045fe33b32f7b739ed13d70dd112f43166054c0a92f7d765eb77c561f511699"
     },
     {
       "id": "docs",
       "path": "docs",
-      "file_count": 10,
-      "fingerprint": "9431cfe93eca42cb1a19a850e9736c300c854f8d37479fdcad204fef86fd1219"
+      "file_count": 12,
+      "fingerprint": "150fed61fa060201fc433b9f4e0e886d3c6f508ef84da29c219f11614d78a92c"
     },
     {
       "id": "e2e",
@@ -53,7 +59,7 @@
       "id": "fixtures",
       "path": "fixtures",
       "file_count": 3,
-      "fingerprint": "5b611bfe0b8130872d5ed267d6e664afc7c842bd536738ca7ee4c22e979677ef"
+      "fingerprint": "8004952ae5017b5e19b051e09f8d6df35a874525c616ef8f239f6b06181379b3"
     },
     {
       "id": "logs",
@@ -64,8 +70,8 @@
     {
       "id": "playground",
       "path": "playground",
-      "file_count": 4,
-      "fingerprint": "bdce9c4af360156e82734d6bf2dccd27880c948e0ebd2acd4bd8c03333a752cf"
+      "file_count": 7,
+      "fingerprint": "c02160d319b530d661233a6f63435bad285d736c892c7acab34f4b4f24848539"
     },
     {
       "id": "public",
@@ -77,13 +83,13 @@
       "id": "scripts",
       "path": "scripts",
       "file_count": 2,
-      "fingerprint": "d4ba9e32083ef7a1b4b29d368f903fe8cc8dea65165917abf6cf72e00b1cf8b6"
+      "fingerprint": "f2d22eab3b09cff48c4726fc2ea4a5cf5a945d9686d9398809e33cf20e1a0aac"
     },
     {
       "id": "src",
       "path": "src",
-      "file_count": 165,
-      "fingerprint": "dd3489526c59ab06fd44bbccec687d3a0b6fe4e39f39d2e30338c4cd7d4e3469"
+      "file_count": 170,
+      "fingerprint": "000a4c02ee16ae10cfbf9b2edb294c6d4a33941cd7215e8aba1069d6188ec1bc"
     }
   ]
 }

@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "waveform-component": "file:./waveform-component.tgz"
   },
   "devDependencies": {
-    "@types/react": "^19.2.17",
+    "@types/react": "^19.2.18",
     "typescript": "7.0.2"
   }
 }

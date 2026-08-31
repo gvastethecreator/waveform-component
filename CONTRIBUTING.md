@@ -11,7 +11,7 @@ Thanks for helping improve Waveform Component.
 
 ## Local workflow
 
-Use Node.js 24.15.0 and pnpm 11.21.0.
+Use Node.js 24.15.0 and pnpm 12.0.0.
 
 ```sh
 pnpm install --frozen-lockfile

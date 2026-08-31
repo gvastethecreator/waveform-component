@@ -20,3 +20,4 @@ logs/*
 fixtures/external-consumer/pnpm-lock.yaml
 fixtures/external-consumer/node_modules/
 fixtures/external-consumer/waveform-component.tgz
+fixtures/external-consumer/fixtures/

@@ -17,6 +17,27 @@ A headless-first audio visualization package with a React convenience layer and 
 
 [Open Signal Workbench](https://gvastethecreator.github.io/waveform-component/)
 
+## Contents
+
+- [Product tour](#product-tour)
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Channels, layouts, and magnitude envelopes](#channels-layouts-and-magnitude-envelopes)
+- [Radial spectrum and color roles](#radial-spectrum-and-color-roles)
+- [Shared headless session](#shared-headless-session)
+- [Local recorded audio](#local-recorded-audio)
+- [Live microphone and host streams](#live-microphone-and-host-streams)
+- [Ordered spectrum](#ordered-spectrum)
+- [Dynamics, filtering, and visual synchronization](#dynamics-filtering-and-visual-synchronization)
+- [RMS, peak, and bounded meters](#rms-peak-and-bounded-meters)
+- [Accessible seeking and editor overlays](#accessible-seeking-and-editor-overlays)
+- [Canvas, SVG, and DOM/CSS renderer parity](#canvas-svg-and-domcss-renderer-parity)
+- [WebGL2 clean-room VFX](#webgl2-clean-room-vfx)
+- [Development](#development)
+- [Project records](#project-records)
+- [Support](#support)
+- [License and clean-room boundary](#license-and-clean-room-boundary)
+
 ## Product tour
 
 | Waveform workbench                                                                                                                    | Radial spectrum                                                                                                          |
@@ -419,7 +440,7 @@ The React surfaces expose `data-webgl-state`, effect, generation, resource count
 
 ## Development
 
-Requires Node.js 24.15.0 and pnpm 11.21.0.
+Requires Node.js 24.15.0 and pnpm 12.0.0.
 
 ```bash
 pnpm install
@@ -435,12 +456,6 @@ Dependency freshness and security checks are available through `pnpm run deps:ch
 ## Project records
 
 - Architecture: [`docs/architecture.md`](docs/architecture.md)
-- Research and clean-room provenance: [`docs/research/2026-07-16-waveform-component-foundations.md`](docs/research/2026-07-16-waveform-component-foundations.md)
-- WebGL2 lifecycle research: [`docs/research/2026-07-16-webgl2-pulse-ring-lifecycle.md`](docs/research/2026-07-16-webgl2-pulse-ring-lifecycle.md)
-- Neon/Grid clean-room research: [`docs/research/2026-07-16-neon-grid-vfx.md`](docs/research/2026-07-16-neon-grid-vfx.md)
-- Ribbon/Bar clean-room research: [`docs/research/2026-07-16-ribbon-bars-vfx.md`](docs/research/2026-07-16-ribbon-bars-vfx.md)
-- Radial spatial clean-room research: [`docs/research/2026-07-16-radial-spatial-vfx.md`](docs/research/2026-07-16-radial-spatial-vfx.md)
-- Organic/particle clean-room research: [`docs/research/2026-07-16-organic-particle-vfx.md`](docs/research/2026-07-16-organic-particle-vfx.md)
 - Code map: [`docs/codemap/codemap.html`](docs/codemap/codemap.html)
 - Deployment: [`docs/deployment.md`](docs/deployment.md)
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)

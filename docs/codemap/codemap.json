@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-27T05:28:22Z",
-  "generated_from_commit": "12ef8d706af534d66fca4599f0c0967148033174",
+  "generated_at": "2026-08-31T20:20:18Z",
+  "generated_from_commit": "90ded6934efa3235be0615a0e7df1244508df9b9",
   "scope": [
     "."
   ],
@@ -130,7 +130,12 @@
         "playwright.config.ts:port"
       ],
       "tests": [],
-      "callers": [],
+      "callers": [
+        {
+          "id": "repository",
+          "type": "calls"
+        }
+      ],
       "callees": [
         {
           "id": "external-dependencies",
@@ -156,7 +161,8 @@
         "playground/App.tsx:useSpectrumPresentation"
       ],
       "tests": [
-        "playground/App.test.tsx"
+        "playground/App.test.tsx",
+        "playground/workbenchSnippet.test.ts"
       ],
       "callers": [],
       "callees": [
@@ -187,7 +193,7 @@
       "callers": [],
       "callees": [
         {
-          "id": "scripts",
+          "id": "other-modules",
           "type": "calls"
         },
         {
@@ -201,32 +207,6 @@
           {
             "path": "package.json",
             "symbol": "{"
-          }
-        ]
-      }
-    },
-    {
-      "id": "scripts",
-      "path": "scripts",
-      "type": "service",
-      "boundary": "Scripts",
-      "entrypoints": [
-        "scripts/clean-consumer.ts:repositoryRoot"
-      ],
-      "tests": [],
-      "callers": [
-        {
-          "id": "repository",
-          "type": "calls"
-        }
-      ],
-      "callees": [],
-      "evidence": {
-        "status": "verified",
-        "locations": [
-          {
-            "path": "scripts/clean-consumer.ts",
-            "symbol": "repositoryRoot"
           }
         ]
       }
@@ -374,6 +354,10 @@
         },
         {
           "id": "src-core",
+          "type": "imports"
+        },
+        {
+          "id": "src-entries",
           "type": "imports"
         },
         {
@@ -562,6 +546,48 @@
       }
     },
     {
+      "id": "src-entries",
+      "path": "src/entries",
+      "type": "module",
+      "boundary": "Src",
+      "entrypoints": [
+        "src/entries/analysis.ts:export {"
+      ],
+      "tests": [],
+      "callers": [],
+      "callees": [
+        {
+          "id": "src-analysis",
+          "type": "imports"
+        },
+        {
+          "id": "src-react",
+          "type": "imports"
+        },
+        {
+          "id": "src-renderers",
+          "type": "imports"
+        },
+        {
+          "id": "src-session",
+          "type": "imports"
+        },
+        {
+          "id": "src-vfx",
+          "type": "imports"
+        }
+      ],
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/analysis.ts",
+            "symbol": "export {"
+          }
+        ]
+      }
+    },
+    {
       "id": "src-live",
       "path": "src/live",
       "type": "module",
@@ -669,6 +695,10 @@
       "callers": [
         {
           "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-entries",
           "type": "imports"
         }
       ],
@@ -795,6 +825,10 @@
           "type": "imports"
         },
         {
+          "id": "src-entries",
+          "type": "imports"
+        },
+        {
           "id": "src-react",
           "type": "imports"
         }
@@ -856,6 +890,10 @@
           "type": "imports"
         },
         {
+          "id": "src-entries",
+          "type": "imports"
+        },
+        {
           "id": "src-live",
           "type": "imports"
         },
@@ -901,15 +939,19 @@
         "src/vfx/controlFactories.ts:vfxNumberControl"
       ],
       "tests": [
+        "src/renderers/capabilities.test.ts",
         "src/renderers/webgl2OrganicParticle.test.ts",
         "src/vfx/neonGrid.test.ts",
         "src/vfx/organicParticle.test.ts",
-        "src/vfx/pulseRing.test.ts",
-        "src/vfx/radialSpatial.test.ts"
+        "src/vfx/pulseRing.test.ts"
       ],
       "callers": [
         {
           "id": "src",
+          "type": "imports"
+        },
+        {
+          "id": "src-entries",
           "type": "imports"
         },
         {
@@ -1014,6 +1056,10 @@
           {
             "path": "fixtures/external-consumer/src/app.tsx",
             "symbol": "waveform-component"
+          },
+          {
+            "path": "fixtures/external-consumer/src/app.tsx",
+            "symbol": "waveform-component/session"
           }
         ]
       }
@@ -1064,7 +1110,7 @@
     },
     {
       "from": "repository",
-      "to": "scripts",
+      "to": "other-modules",
       "type": "calls",
       "evidence": {
         "status": "verified",
@@ -1519,6 +1565,108 @@
       }
     },
     {
+      "from": "src-entries",
+      "to": "src-analysis",
+      "type": "imports",
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/analysis.ts",
+            "symbol": "../analysis/bands"
+          },
+          {
+            "path": "src/entries/analysis.ts",
+            "symbol": "../analysis/channels"
+          },
+          {
+            "path": "src/entries/analysis.ts",
+            "symbol": "../analysis/meter"
+          }
+        ]
+      }
+    },
+    {
+      "from": "src-entries",
+      "to": "src-react",
+      "type": "imports",
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/react.ts",
+            "symbol": "../react/Waveform"
+          },
+          {
+            "path": "src/entries/react.ts",
+            "symbol": "../react/Envelope"
+          },
+          {
+            "path": "src/entries/react.ts",
+            "symbol": "../react/Spectrum"
+          }
+        ]
+      }
+    },
+    {
+      "from": "src-entries",
+      "to": "src-renderers",
+      "type": "imports",
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/vfx.ts",
+            "symbol": "../renderers/webgl2BandVfx"
+          }
+        ]
+      }
+    },
+    {
+      "from": "src-entries",
+      "to": "src-session",
+      "type": "imports",
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/session.ts",
+            "symbol": "../session/WaveformSession"
+          },
+          {
+            "path": "src/entries/session.ts",
+            "symbol": "../session/sources"
+          },
+          {
+            "path": "src/entries/session.ts",
+            "symbol": "../session/types"
+          }
+        ]
+      }
+    },
+    {
+      "from": "src-entries",
+      "to": "src-vfx",
+      "type": "imports",
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/entries/vfx.ts",
+            "symbol": "../vfx/schema"
+          },
+          {
+            "path": "src/entries/vfx.ts",
+            "symbol": "../vfx/controlFactories"
+          },
+          {
+            "path": "src/entries/vfx.ts",
+            "symbol": "../vfx/pulseRing"
+          }
+        ]
+      }
+    },
+    {
       "from": "src-live",
       "to": "external-dependencies",
       "type": "imports",
@@ -1626,12 +1774,12 @@
             "symbol": "react"
           },
           {
-            "path": "src/react/DomRenderer.test.tsx",
-            "symbol": "@testing-library/react"
+            "path": "src/react/CanvasSurface.tsx",
+            "symbol": "react"
           },
           {
             "path": "src/react/DomRenderer.test.tsx",
-            "symbol": "react-dom/server"
+            "symbol": "@testing-library/react"
           }
         ]
       }
@@ -1764,8 +1912,8 @@
             "symbol": "../renderers/webgl2Sizing"
           },
           {
-            "path": "src/react/DomSurface.tsx",
-            "symbol": "../renderers/domHelpers"
+            "path": "src/react/CanvasSurface.tsx",
+            "symbol": "../renderers/canvas2d"
           }
         ]
       }
@@ -2000,16 +2148,16 @@
         "status": "verified",
         "locations": [
           {
-            "path": "src/renderers/webgl2BandVfx.ts",
-            "symbol": "../vfx/shared"
-          },
-          {
-            "path": "src/renderers/webgl2BandVfx.ts",
+            "path": "src/renderers/capabilities.test.ts",
             "symbol": "../vfx/schema"
           },
           {
-            "path": "src/renderers/webgl2EqualizerGrid.ts",
-            "symbol": "../vfx/equalizerGrid"
+            "path": "src/renderers/capabilities.ts",
+            "symbol": "../vfx/schema"
+          },
+          {
+            "path": "src/renderers/webgl2BandVfx.ts",
+            "symbol": "../vfx/shared"
           }
         ]
       }

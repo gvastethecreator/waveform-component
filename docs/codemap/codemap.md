@@ -1,10 +1,10 @@
 # Code map · audio-vis-toolkit
 
-generated: 2026-08-27T05:28:22Z
-commit: 12ef8d706af5
+generated: 2026-08-31T20:20:18Z
+commit: 90ded6934efa
 scope: .
 
-counts: 20 nodes · 61 edges · 0 flows · 0 unknown
+counts: 20 nodes · 66 edges · 0 flows · 0 unknown
 
 ## Modules
 
@@ -21,7 +21,7 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
   entry: fixtures/external-consumer/src/app.tsx:ExternalConsumerExample
 
 - `other-modules` · `playwright.config.ts` · module · Other Modules
-  callers: (none)
+  callers: repository (calls)
   callees: external-dependencies (imports)
   tests: (none)
   entry: playwright.config.ts:port
@@ -29,20 +29,14 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
 - `playground` · `playground` · module · Playground
   callers: (none)
   callees: external-dependencies (imports)
-  tests: playground/App.test.tsx
+  tests: playground/App.test.tsx, playground/workbenchSnippet.test.ts
   entry: playground/App.tsx:useSpectrumPresentation
 
 - `repository` · `package.json` · module · Repository
   callers: (none)
-  callees: scripts (calls), vite-lib-config (calls)
+  callees: other-modules (calls), vite-lib-config (calls)
   tests: (none)
   entry: package.json:{
-
-- `scripts` · `scripts` · service · Scripts
-  callers: repository (calls)
-  callees: (none)
-  tests: (none)
-  entry: scripts/clean-consumer.ts:repositoryRoot
 
 - `src` · `src` · module · Src
   callers: src-analysis (imports), src-capabilities (imports), src-color (imports), src-core (imports), src-live (imports), src-overlays (imports), src-react (imports), src-recorded (imports), src-renderers (imports), src-session (imports), src-vfx (imports)
@@ -51,7 +45,7 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
   entry: src/index.ts:export {
 
 - `src-analysis` · `src/analysis` · module · Src
-  callers: src (imports), src-core (imports), src-react (imports), src-renderers (imports), src-vfx (imports)
+  callers: src (imports), src-core (imports), src-entries (imports), src-react (imports), src-renderers (imports), src-vfx (imports)
   callees: external-dependencies (imports), src (imports), src-core (imports)
   tests: src/analysis/bands.test.ts, src/analysis/channels.test.ts, src/analysis/meter.test.ts, src/analysis/meterDynamics.test.ts, src/analysis/spectrum.test.ts
   entry: src/analysis/bands.ts:createBandEnergyFrameFromSpectrum
@@ -74,6 +68,12 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
   tests: src/analysis/channels.test.ts, src/core/meterGeometry.test.ts, src/core/spectrumGeometry.test.ts, src/core/staticFrame.test.ts, src/core/waveformGeometry.test.ts
   entry: src/core/meterGeometry.ts:buildMeterRects
 
+- `src-entries` · `src/entries` · module · Src
+  callers: (none)
+  callees: src-analysis (imports), src-react (imports), src-renderers (imports), src-session (imports), src-vfx (imports)
+  tests: (none)
+  entry: src/entries/analysis.ts:export {
+
 - `src-live` · `src/live` · module · Src
   callers: src (imports), src-react (imports)
   callees: external-dependencies (imports), src (imports), src-core (imports), src-session (imports)
@@ -87,7 +87,7 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
   entry: src/overlays/coordinates.ts:normalizedValueFromPoint
 
 - `src-react` · `src/react` · module · Src
-  callers: src (imports)
+  callers: src (imports), src-entries (imports)
   callees: external-dependencies (imports), src (imports), src-analysis (imports), src-core (imports), src-live (imports), src-overlays (imports), src-recorded (imports), src-renderers (imports), src-session (imports), src-vfx (imports)
   tests: src/react/DomRenderer.test.tsx, src/react/Envelope.test.tsx, src/react/Meter.test.tsx, src/react/NeonGrid.test.tsx, src/react/OrganicParticle.test.tsx
   entry: src/react/BandVfxSurface.tsx:BandVfxSurface
@@ -99,21 +99,21 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
   entry: src/recorded/RecordedAudioSource.ts:createRecordedAudioSource
 
 - `src-renderers` · `src/renderers` · module · Src
-  callers: src (imports), src-react (imports)
+  callers: src (imports), src-entries (imports), src-react (imports)
   callees: external-dependencies (imports), src (imports), src-analysis (imports), src-color (imports), src-core (imports), src-vfx (imports)
   tests: src/renderers/canvas2d.test.ts, src/renderers/canvasMeter.test.ts, src/renderers/canvasSpectrum.test.ts, src/renderers/capabilities.test.ts, src/renderers/dom.test.ts
   entry: src/renderers/canvas2d.ts:syncCanvasSize
 
 - `src-session` · `src/session` · module · Src
-  callers: src (imports), src-live (imports), src-react (imports), src-recorded (imports)
+  callers: src (imports), src-entries (imports), src-live (imports), src-react (imports), src-recorded (imports)
   callees: external-dependencies (imports), src (imports), src-core (imports)
   tests: src/live/MicrophoneSource.test.ts, src/react/RecordedWaveformPlayer.test.tsx, src/react/SessionWaveform.test.tsx, src/recorded/RecordedAudioSource.test.ts, src/session/WaveformSession.test.ts
   entry: src/session/WaveformSession.ts:createWaveformSession
 
 - `src-vfx` · `src/vfx` · module · Src
-  callers: src (imports), src-react (imports), src-renderers (imports)
+  callers: src (imports), src-entries (imports), src-react (imports), src-renderers (imports)
   callees: external-dependencies (imports), src (imports), src-analysis (imports)
-  tests: src/renderers/webgl2OrganicParticle.test.ts, src/vfx/neonGrid.test.ts, src/vfx/organicParticle.test.ts, src/vfx/pulseRing.test.ts, src/vfx/radialSpatial.test.ts
+  tests: src/renderers/capabilities.test.ts, src/renderers/webgl2OrganicParticle.test.ts, src/vfx/neonGrid.test.ts, src/vfx/organicParticle.test.ts, src/vfx/pulseRing.test.ts
   entry: src/vfx/controlFactories.ts:vfxNumberControl
 
 - `vite-config` · `vite.config.ts` · module · Vite.Config
@@ -133,7 +133,7 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
 - fixtures -> external-dependencies · imports
 - other-modules -> external-dependencies · imports
 - playground -> external-dependencies · imports
-- repository -> scripts · calls
+- repository -> other-modules · calls
 - repository -> vite-lib-config · calls
 - src -> external-dependencies · imports
 - src -> src-analysis · imports
@@ -157,6 +157,11 @@ counts: 20 nodes · 61 edges · 0 flows · 0 unknown
 - src-core -> external-dependencies · imports
 - src-core -> src · imports
 - src-core -> src-analysis · imports
+- src-entries -> src-analysis · imports
+- src-entries -> src-react · imports
+- src-entries -> src-renderers · imports
+- src-entries -> src-session · imports
+- src-entries -> src-vfx · imports
 - src-live -> external-dependencies · imports
 - src-live -> src · imports
 - src-live -> src-core · imports
