@@ -1,4 +1,4 @@
-# Code map · audio-vis-toolkit
+# Code map · waveform-component
 
 generated: 2026-08-31T20:20:18Z
 commit: 90ded6934efa

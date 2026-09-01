@@ -34,7 +34,7 @@ A headless-first audio visualization package with a React convenience layer and 
 - [Canvas, SVG, and DOM/CSS renderer parity](#canvas-svg-and-domcss-renderer-parity)
 - [WebGL2 clean-room VFX](#webgl2-clean-room-vfx)
 - [Development](#development)
-- [Project records](#project-records)
+- [Documentation](#documentation)
 - [Support](#support)
 - [License and clean-room boundary](#license-and-clean-room-boundary)
 
@@ -453,9 +453,8 @@ The playground imports `waveform-component` through the public entry point and d
 
 Dependency freshness and security checks are available through `pnpm run deps:check` and `pnpm run audit`. `pnpm run verify` runs the full tracer gate. VS Code tasks in `.vscode/tasks.json` expose the same common commands with short emoji labels.
 
-## Project records
+## Documentation
 
-- Architecture: [`docs/architecture.md`](docs/architecture.md)
 - Code map: [`docs/codemap/codemap.html`](docs/codemap/codemap.html)
 - Deployment: [`docs/deployment.md`](docs/deployment.md)
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
